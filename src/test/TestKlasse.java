@@ -1,4 +1,5 @@
 package src.test;
 
-public class TestKlasse {
+public class TestKlasse
+{
 }
