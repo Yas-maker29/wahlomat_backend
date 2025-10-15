@@ -198,8 +198,8 @@ release.properties
 dependency-reduced-pom.xml
 buildNumber.properties
 .mvn/timing.properties
-# https://github.com/takari/maven-wrapper#usage-without-binary-jar
-.mvn/wrapper/maven-wrapper.jar
+# WICHTIG: Maven Wrapper im Repo behalten!
+!.mvn/wrapper/maven-wrapper.jar
 
 # Eclipse m2e generated files
 # Eclipse Core
@@ -234,3 +234,9 @@ $RECYCLE.BIN/
 *.lnk
 
 # End of https://www.toptal.com/developers/gitignore/api/intellij,linux,macos,maven,java,windows
+
+# Secrets / lokale Configs
+.env
+.env.*
+application-local.properties
+application-*.yml
