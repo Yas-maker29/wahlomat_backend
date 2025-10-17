@@ -9,4 +9,3 @@ public class WahlomatBackendApplication {
         SpringApplication.run(WahlomatBackendApplication.class, args);
     }
 }
-git
