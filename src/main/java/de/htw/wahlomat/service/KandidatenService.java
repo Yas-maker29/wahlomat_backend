@@ -1,0 +1,39 @@
+package de.htw.wahlomat.service;
+
+import de.htw.wahlomat.model.Kandidat;
+import de.htw.wahlomat.repository.KandidatenRepository;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class KandidatenService {
+
+    private final KandidatenRepository kandidatenRepository;
+    private final BCryptPasswordEncoder passwortEncoder = new BCryptPasswordEncoder();
+    //BCryptPasswordEncoder ist eine klasse aus Spring. sie verschluesselt das passwort, bevor es in die DB kommt
+
+    // Konstruktor:
+    public KandidatenService(KandidatenRepository kandidatenRepository) {
+        this.kandidatenRepository = kandidatenRepository; //ein Objekt vom Interface kandidatenRepository wird uebergebn
+    }
+
+    @Transactional
+    /*das stellt sicher, dass wenn im folgenen code alles ok ist alle daten in der DB gespeichert werden
+    falls ein fehler auftritt wird nichts gespeicher!
+     */
+    public Kandidat registriere(String vorname, String nachname, String email, String passwort) {//Methode wird in KandidatenController aufgerufen
+        // Prüfen, ob E-Mail bereits existiert
+        if (kandidatenRepository.findByEmail(email).isPresent()) {//ruft die methode auf um zu pruefen, ob diese Email bereits in DB existiert
+            throw new IllegalArgumentException("E-Mail-Adresse ist bereits registriert!");
+        }
+
+        // Passwort verschlüsseln:
+        String passwortHash = passwortEncoder.encode(passwort);
+
+        // Kandidaten-Objekt wird  erstellt und in DB gespeichert:
+        Kandidat kandidat = new Kandidat(vorname, nachname, email, passwortHash);
+        return kandidatenRepository.save(kandidat);
+    }
+}
+

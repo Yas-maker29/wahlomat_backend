@@ -1,18 +1,20 @@
 
 package de.htw.wahlomat.model;
 
-import jakarta.persistence.*;
-import java.time.Instant;
+import jakarta.persistence.*;//Schnittstelle zwischen Java und Datenbank. ohne das wuerde Java nicht wissen was z.B. @Entiti bedeutet
 
-@Entity
-@Table(name = "benutzer") // Tabellenname in der Datenbank
+import java.util.UUID;
+
+
+@Entity //legt eine Tabelle an
+@Table(name = "kandidat") // Tabellenname in der DB
 public class Kandidat {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private String id; // Eindeutige ID (UUID wird automatisch generiert)
+    @Id //legt den Primaerschluessel in DB fest
+    @GeneratedValue(strategy = GenerationType.UUID)// Spring weiß das ID generiert werden soll bevor Kanidaten-Objekt gespeichert wird
+    private UUID id;
 
-    @Column(nullable = false)
+    @Column(nullable = false)//@Column erzeugt Spalte in Tabelle. (nullable = false) die Spalte muss bei Objekt erzeugung ausgefuellt werden
     private String vorname;
 
     @Column(nullable = false)
@@ -22,23 +24,23 @@ public class Kandidat {
     private String email;
 
     @Column(nullable = false)
-    private String passwortHash; // Das verschlüsselte Passwort
+    private String passwort;
 
 
 
-    // Leerer Konstruktor – wird von JPA (also Hibernate) intern benötigt
+    // Übersetzung eintraege in SQL fuer die DB
     protected Kandidat() {}
 
-    // Konstruktor zum Erstellen eines neuen Benutzers
-    public Kandidat(String vorname, String nachname, String email, String passwortHash) {
+    // unser Kandidaten-Konstruktor
+    public Kandidat(String vorname, String nachname, String email, String passwort) {
         this.vorname = vorname;
         this.nachname = nachname;
         this.email = email;
-        this.passwortHash = passwortHash;
+        this.passwort = passwort;
     }
 
-    // Getter (Lesezugriffe) – werden von Spring/JPA gebraucht
-    public String getId() { return id; }
+
+    public UUID getId() { return id; }
     public String getEmail() { return email; }
     public String getVorname() { return vorname; }
     public String getNachname() { return nachname; }
