@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity; // damit mann HTTP-Antwort zurue
 import org.springframework.validation.annotation.Validated; // auch fuer Eingabepruefung
 import org.springframework.web.bind.annotation.*;//Spring-Web-Annotationen, wie @RestController. Damit Java das erkennt
 
-import de.htw.wahlomat.antwort.FehlerAntwort;
+import de.htw.wahlomat.dto.FehlerAntwort;
 import jakarta.validation.ConstraintViolation;//damit Spring ConstraintViolation-Objekt erzeugen kann
 import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;

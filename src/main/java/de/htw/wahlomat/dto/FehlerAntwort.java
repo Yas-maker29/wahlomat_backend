@@ -1,4 +1,4 @@
-package de.htw.wahlomat.antwort;
+package de.htw.wahlomat.dto;
 
 /**
  * hier wird das Format fuer die antwort fuer das frontend definiert
