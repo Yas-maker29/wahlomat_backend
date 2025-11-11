@@ -5,6 +5,9 @@ import jakarta.persistence.*;//Schnittstelle zwischen Java und Datenbank. ohne d
 
 import java.util.UUID;
 
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+
+
 
 @Entity //legt eine Tabelle an
 @Table(name = "kandidat") // Tabellenname in der DB
@@ -45,4 +48,7 @@ public class Kandidat {
     public String getVorname() { return vorname; }
     public String getNachname() { return nachname; }
 
+    public boolean checkPasswort(String eingabe, BCryptPasswordEncoder encoder) {
+        return encoder.matches(eingabe, this.passwort);
+    }
 }
