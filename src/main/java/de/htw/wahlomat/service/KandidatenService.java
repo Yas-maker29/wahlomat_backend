@@ -35,5 +35,12 @@ public class KandidatenService {
         Kandidat kandidat = new Kandidat(vorname, nachname, email, passwortHash);
         return kandidatenRepository.save(kandidat);
     }
+
+    public boolean login(String email, String passwort) {
+        return kandidatenRepository.findByEmail(email)
+                .map(kandidat -> kandidat.checkPasswort(passwort, passwortEncoder))
+                .orElse(false);
+    }
+
 }
 
