@@ -36,11 +36,6 @@ public class KandidatenService {
         return kandidatenRepository.save(kandidat);
     }
 
-    public boolean login(String email, String passwort) {
-        return kandidatenRepository.findByEmail(email)
-                .map(kandidat -> kandidat.checkPasswort(passwort, passwortEncoder))
-                .orElse(false);
-    }
 
 }
 

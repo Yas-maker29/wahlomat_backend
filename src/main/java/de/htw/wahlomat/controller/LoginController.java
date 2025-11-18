@@ -1,39 +1,33 @@
 package de.htw.wahlomat.controller;
 
+import de.htw.wahlomat.dto.LoginAntwort;//beschreibt, wie Antwort im Frontend aussehen soll
+import de.htw.wahlomat.dto.LoginRequest;//hier ist der Body der Anfrage(email+passwort). wird in eigener Klasse gespeichert
 import de.htw.wahlomat.service.LoginService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;//damit kann man HTTP-Antwort zurueck geben (Status), dazu kommt dann noch ein JSON-Objekt
+import org.springframework.web.bind.annotation.*;//fuer alle REST-Annotationen
 
-@RestController
-@RequestMapping("/api/login")
+@RestController//macht Klasse zu REST-Controlle.Gibt automatisch JSON zurueck
+@RequestMapping("/api")
 public class LoginController {
 
     private final LoginService loginService;
 
-    @Autowired
-    public LoginController(LoginService loginService) {
+    public LoginController(LoginService loginService) {//Konstruktor
         this.loginService = loginService;
     }
 
+    @PostMapping("/login")
+    //Methode gibt ein ResponseEntity Atwort zurück(Also HTTP-Antwort(Status)+JSON-Objekt vom Typ LoginAntwort
+    public ResponseEntity<LoginAntwort> login(@Valid @RequestBody LoginRequest request) {
+        //Methode wird der Body aus Anfrage uebergeben (also LoginRequest) und geprueft: ist email gueltig und passwort nicht leer
 
-    public static class LoginRequest {
-        public String email;
-        public String passwort;
-    }
-
-    @PostMapping
-    public ResponseEntity<String> login(@RequestBody LoginRequest request) {
-        boolean success = loginService.login(request.email, request.passwort);
-        if (success) {
-            // 200 OK
-            return ResponseEntity.ok("Anmeldung erfolgreich!");
+        LoginAntwort antwort = loginService.login(request.getEmail(), request.getPasswort());
+        //LoginService sucht Email in DB, vergleicht Passwort mit verschluesseltem Passwort in DB, sendet Antwort(Ok=true/fals)
+        if (antwort.isOk()) {
+            return ResponseEntity.ok(antwort);
         } else {
-            // 401 Unauthorized – falsche E-Mail oder Passwort
-            return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-                    .body("Ungültige E-Mail oder falsches Passwort.");
+            return ResponseEntity.status(401).body(antwort);
         }
-    }
+    }//status ok oder 401(ist HTTP-Atwort)+ antwort(ist der boddy) ergibt JSON-Atwort
 }
-
