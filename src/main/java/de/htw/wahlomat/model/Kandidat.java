@@ -29,6 +29,10 @@ public class Kandidat {
     @Column(nullable = false)
     private String passwort;
 
+    @Column(name = "freitext", columnDefinition = "TEXT")//neue Spalte Freitext
+    private String freitext;
+
+
 
 
     // Übersetzung eintraege in SQL fuer die DB
@@ -47,6 +51,11 @@ public class Kandidat {
     public String getEmail() { return email; }
     public String getVorname() { return vorname; }
     public String getNachname() { return nachname; }
+    public String getFreitext() { return freitext; }
+
+    // wird nur im Service genutzt, um Freitext einmalig zu setzen
+    public void setFreitext(String freitext) { this.freitext = freitext; }
+
 
     public boolean checkPasswort(String eingabe, BCryptPasswordEncoder encoder) {
         return encoder.matches(eingabe, this.passwort);

@@ -5,6 +5,8 @@ import de.htw.wahlomat.repository.KandidatenRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.Optional;
+
 
 @Service
 public class KandidatenService {
@@ -42,5 +44,34 @@ public class KandidatenService {
                 .orElse(false);
     }
 
+
+
+// Setzt den Freitext einmalig für einen Kandidaten (POST).
+// per E-Mail prüfen, ob schon ein Text vorhanden ist.
+@Transactional
+public Optional<Kandidat> setzeFreitextEinmalig(String email, String freitext) {
+    return kandidatenRepository.findByEmail(email)// Kandidat über E-Mail suchen
+            .map(kandidat -> {
+                // prüfen ob schon ein gültiger Freitext existiert
+                if (kandidat.getFreitext() != null && !kandidat.getFreitext().isBlank()) {
+                    throw new IllegalStateException("Freitext wurde bereits gesetzt.");
+                }
+
+                kandidat.setFreitext(freitext); // Freitext zum ersten Mal setzen
+                return kandidatenRepository.save(kandidat);//speichern
+            });
+
 }
+// Holt den Freitext eines Kandidaten über die E-Mail.
+// Optional, falls es den Kandidaten oder den Text nicht gibt.
+    public Optional<String> holeFreitextNachEmail(String email) {
+    return kandidatenRepository.findByEmail(email)
+            .map(Kandidat::getFreitext);
+}
+
+}
+
+
+
+
 
