@@ -6,6 +6,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
+import java.util.UUID;
 
 
 @Service
@@ -41,32 +42,24 @@ public class KandidatenService {
 
 
 
-// Setzt den Freitext einmalig für einen Kandidaten (POST).
-// per E-Mail prüfen, ob schon ein Text vorhanden ist.
-@Transactional
-public Optional<Kandidat> setzeFreitextEinmalig(String email, String freitext) {
-    return kandidatenRepository.findByEmail(email)// Kandidat über E-Mail suchen
-            .map(kandidat -> {
-                // prüfen ob schon ein gültiger Freitext existiert
-                if (kandidat.getFreitext() != null && !kandidat.getFreitext().isBlank()) {
-                    throw new IllegalStateException("Freitext wurde bereits gesetzt.");
-                }
+    // setzt Freitext einmalig für einen Kandidaten über die ID
+    @Transactional
+    public Optional<Kandidat> setzeFreitextEinmalig(UUID kandidatId, String freitext) {
+        return kandidatenRepository.findById(kandidatId)
+                .map(kandidat -> {
+                    if (kandidat.getFreitext() != null && !kandidat.getFreitext().isBlank()) {
+                        throw new IllegalStateException("Freitext wurde bereits gesetzt.");
+                    }
+                    kandidat.setFreitext(freitext);
+                    return kandidatenRepository.save(kandidat);
+                });
+    }
 
-                kandidat.setFreitext(freitext); // Freitext zum ersten Mal setzen
-                return kandidatenRepository.save(kandidat);//speichern
-            });
-
+    // holt Freitext eines Kandidaten über die ID
+    public Optional<String> holeFreitextNachId(UUID kandidatId) {
+        return kandidatenRepository.findById(kandidatId)
+                .map(Kandidat::getFreitext);
+    }
 }
-// Holt den Freitext eines Kandidaten über die E-Mail.
-// Optional, falls es den Kandidaten oder den Text nicht gibt.
-    public Optional<String> holeFreitextNachEmail(String email) {
-    return kandidatenRepository.findByEmail(email)
-            .map(Kandidat::getFreitext);
-}
-
-}
-
-
-
 
 

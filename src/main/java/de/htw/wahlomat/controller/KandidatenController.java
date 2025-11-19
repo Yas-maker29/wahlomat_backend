@@ -12,8 +12,7 @@ import de.htw.wahlomat.dto.FehlerAntwort;
 import jakarta.validation.ConstraintViolation;//damit Spring ConstraintViolation-Objekt erzeugen kann
 import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
-import java.util.Map;
-import java.util.Optional;
+
 
 
 
@@ -62,65 +61,6 @@ public class KandidatenController {
                     .body(new FehlerAntwort(false, e.getMessage())); //hier wird Nachricht aus der registriere-Methode ausgegeben(E-Mail-Adresse ist bereits registriert!)
         }
     }
-
-    // POST-Endpunkt: Freitext eines Kandidaten einmalig setzen
-    @PostMapping("/kandidaten/freitext")
-    public ResponseEntity<?> setzeFreitext(
-            @RequestParam @Email(message = "Bitte eine gültige E-Mail-Adresse angeben") String email,
-            @RequestParam @NotBlank(message = "Freitext darf nicht leer sein") String freitext
-    ) {
-        try {
-            // Freitext nur setzen,falls keiner vorhanden ist
-            Optional<Kandidat> kandidatOpt = kandidatenService.setzeFreitextEinmalig(email, freitext);
-
-            // Kein Kandidat zu dieser E-Mail gefunden
-            if (kandidatOpt.isEmpty()) {
-                return ResponseEntity.status(404)
-                        .body(Map.of(
-                                "ok", false,
-                                "message", "Kein Kandidat mit dieser E-Mail gefunden"
-                        ));
-            }
-            // Erfolgreich gesetzt
-            return ResponseEntity.ok(Map.of(
-                    "ok", true,
-                    "freitext", kandidatOpt.get().getFreitext()
-            ));
-
-        } catch (IllegalStateException e) {
-            // Freitext wurde schon gesetzt
-            return ResponseEntity.status(409)
-                    .body(Map.of(
-                            "ok", false,
-                            "message", "Freitext kann nur einmal gesetzt werden"
-                    ));
-        }
-    }
-
-    // GET-Endpunkt: Freitext eines Kandidaten lesen
-    @GetMapping("/kandidaten/freitext")
-    public ResponseEntity<?> holeFreitext(
-            @RequestParam @Email(message = "Bitte eine gültige E-Mail-Adresse angeben") String email
-    ) {
-        // Freitext zur E-Mail holen
-        Optional<String> freitextOpt = kandidatenService.holeFreitextNachEmail(email);
-
-        // Kein Freitext vorhanden
-        if (freitextOpt.isEmpty() || freitextOpt.get() == null || freitextOpt.get().isBlank()) {
-            return ResponseEntity.status(404)
-                    .body(Map.of(
-                            "ok", false,
-                            "message", "Kein Freitext für diesen Kandidaten vorhanden"
-                    ));
-        }
-
-        // Freitext gefunden
-        return ResponseEntity.ok(Map.of(
-                "ok", true,
-                "freitext", freitextOpt.get()
-        ));
-    }
-
 
 
     /* Fehlerbehandlung für Validierungsfehler:
