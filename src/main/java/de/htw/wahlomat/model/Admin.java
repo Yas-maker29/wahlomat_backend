@@ -37,4 +37,7 @@ public class Admin {
     public String getPasswortHash() {
         return passwortHash;
     }
+    public java.util.UUID getId() {
+        return adminID;
+    }
 }

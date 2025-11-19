@@ -35,8 +35,10 @@ public class LoginService {
         Optional<Kandidat> kandidatOpt = kandidatenRepository.findByEmail(emailNorm);
         if (kandidatOpt.isPresent()
                 && kandidatOpt.get().checkPasswort(passwort, passwortEncoder)) {
+            Kandidat kandidat = kandidatOpt.get();
 
-            return new LoginAntwort(true, "KANDIDAT", "Login erfolgreich.");
+            return new LoginAntwort(true, "KANDIDAT", "Login erfolgreich.", kandidat.getId().toString());
+
         }
 
 
@@ -44,12 +46,12 @@ public class LoginService {
         Optional<Admin> adminOpt = adminRepository.findByEmail(emailNorm);
         if (adminOpt.isPresent()
                 && passwortEncoder.matches(passwort, adminOpt.get().getPasswortHash())) {
-
-            return new LoginAntwort(true, "ADMIN", "Login erfolgreich.");
+            Admin admin = adminOpt.get();
+            return new LoginAntwort(true, "ADMIN", "Login erfolgreich.",admin.getId().toString());
         }
 
         // 3. Weder Kandidat noch Admin → Fehlermeldung
-        return new LoginAntwort(false, null, "E-Mail oder Passwort fehlerhaft.");
+        return new LoginAntwort(false, null, "E-Mail oder Passwort fehlerhaft.",null);
     }
     //die LoginAtwort wird dann vom LoginController an die LoginAntwort uebergeben. das ist der Boddy
 }
