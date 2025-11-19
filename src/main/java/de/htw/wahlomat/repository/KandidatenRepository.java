@@ -3,6 +3,7 @@ package de.htw.wahlomat.repository;
 import de.htw.wahlomat.model.Kandidat;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
+import java.util.UUID;
 
 /*
  * verbindung zur DB
@@ -15,7 +16,7 @@ import java.util.Optional;
 
  * im KandidatenService rufen wir die Methode save auf, um das Kandidaten-Objekt in der DB zu speichern
  */
-public interface KandidatenRepository extends JpaRepository<Kandidat, String> {
+public interface KandidatenRepository extends JpaRepository<Kandidat, UUID> {
 
     Optional<Kandidat> findByEmail(String email);
     /*
