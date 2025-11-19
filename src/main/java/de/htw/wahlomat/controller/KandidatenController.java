@@ -55,7 +55,7 @@ public class KandidatenController {
             verschluesselt das passwort
             speichert Kandidaten-Objekt in DB
              */
-            return ResponseEntity.ok("Registrierung erfolgreich für " + kandidat.getEmail());
+            return ResponseEntity.ok(new FehlerAntwort(true, "Registrierung erfolgreich für " + kandidat.getEmail()));
         } catch (IllegalArgumentException e) {
             return ResponseEntity
                     .status(409)
