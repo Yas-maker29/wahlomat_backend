@@ -40,8 +40,8 @@ public class AussageService {
         // Antwort-DTO zurückgeben
         return new AussageAntwort(
                 aussage.getId(),
-                aussage.getInhalt(),
-                admin.getAdminID()
+                aussage.getInhalt() /*,
+                admin.getAdminID()*/
         );
     }
 
@@ -52,8 +52,8 @@ public class AussageService {
         return aussageRepository.findAll().stream()
                 .map(a -> new AussageAntwort(
                         a.getId(),
-                        a.getInhalt(),
-                        a.getAdmin().getAdminID()  // hier auch
+                        a.getInhalt()/* ,
+                        a.getAdmin().getAdminID() */ // hier auch
                 ))
                 .toList();
     }
