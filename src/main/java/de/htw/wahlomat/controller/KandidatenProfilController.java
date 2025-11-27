@@ -2,11 +2,19 @@ package de.htw.wahlomat.controller;
 
 import de.htw.wahlomat.model.Kandidat;
 import de.htw.wahlomat.repository.KandidatenRepository;
+import de.htw.wahlomat.service.KandidatProfilbildService;
 import de.htw.wahlomat.service.KandidatenService;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.core.io.Resource;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
@@ -17,20 +25,33 @@ public class KandidatenProfilController {
 
     private final KandidatenRepository kandidatenRepository;
     private final KandidatenService kandidatenService;
+    private final KandidatProfilbildService profilbildService;
 
-    public KandidatenProfilController(KandidatenRepository kandidatenRepository,KandidatenService kandidatenService) {
+    public KandidatenProfilController(KandidatenRepository kandidatenRepository,
+                                      KandidatenService kandidatenService,
+                                      KandidatProfilbildService profilbildService) {
         this.kandidatenRepository = kandidatenRepository;
         this.kandidatenService = kandidatenService;
+        this.profilbildService = profilbildService;
     }
 
-    // GET /api/profil/kandidaten/{id}/name
+    // ================== NAME ==================
+// GET /api/profil/kandidaten/{id}/name
     @GetMapping("/{id}/name")
     /*das Frontend ruft die URL auf (es kommt nichts von außen,weil GET und nicht POST-Endpunkt)
     die id steht in Klammern, weil hier immer die passende Kandidaten-ID eingetragen wird,
     die sich das Frontend beim Login gemerkt hat
      */
+
     public ResponseEntity<?> holeNamen(@PathVariable String id) {//@PathVariable String id holt aus URL die ID und speichert in den String id
-        UUID idTypUUID = UUID.fromString(id);
+        UUID idTypUUID;
+        try {
+            idTypUUID = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("fehler", "Ungültige Kandidaten-ID"));
+        }
+
         return kandidatenRepository.findById(idTypUUID)//gibt passendes Kandidaten-Objekt zurueck anhand der ID
                 .map(kandidat -> ResponseEntity.ok(
                         Map.of(
@@ -43,85 +64,216 @@ public class KandidatenProfilController {
                 ));
     }
 
-    // POST /api/profil/kandidaten/{id}/freitext
-@PostMapping("/{id}/freitext")
-/* Erweiterung von Erdelina Zenuni (Freitext-Feld):
+    // Freitext:
+// POST /api/profil/kandidaten/{id}/freitext
+    @PostMapping("/{id}/freitext")
+    /* Erweiterung von Erdelina Zenuni (Freitext-Feld):
    - wird vom Frontend aufgerufen, wenn der Kandidat seinen Profil-Freitext speichert
    - in {id} steht die Kandidaten-ID, die das Frontend nach dem Login kennt
    - der Text kommt als Request-Parameter "freitext" aus dem Formular
    - Freitext darf nur einmal gesetzt werden,wenn schon Text vorhanden ist,
      gebe ich Status 409 zurück
  */
-public ResponseEntity<?> setzeFreitext(
-        @PathVariable String id,
-        @RequestParam
-        @NotBlank(message = "Freitext darf nicht leer sein") String freitext
-) {
-    UUID kandidatId;
-    try {
-        kandidatId = UUID.fromString(id);
-    } catch (IllegalArgumentException e) {
-        return ResponseEntity.badRequest()
-                .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+
+    public ResponseEntity<?> setzeFreitext(
+            @PathVariable String id,
+            @RequestParam
+            @NotBlank(message = "Freitext darf nicht leer sein") String freitext
+    ) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+
+        try {
+            Optional<Kandidat> kandidatOpt = kandidatenService.setzeFreitextEinmalig(kandidatId, freitext);
+
+            if (kandidatOpt.isEmpty()) {
+                return ResponseEntity.status(404)
+                        .body(Map.of(
+                                "ok", false,
+                                "message", "Kein Kandidat mit dieser ID gefunden"
+                        ));
+            }
+
+            return ResponseEntity.ok(Map.of(
+                    "ok", true,
+                    "freitext", kandidatOpt.get().getFreitext()
+            ));
+
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409)
+                    .body(Map.of(
+                            "ok", false,
+                            "message", "Freitext kann nur einmal gesetzt werden"
+                    ));
+        }
     }
+    // GET /api/profil/kandidaten/{id}/freitext
+    @GetMapping("/{id}/freitext")
+    /* Erweiterung von Erdelina Zenuni (Freitext-Feld):
+   - wird vom Frontend aufgerufen, um den gespeicherten Profil-Freitext zu laden
+   - in {id} steht wieder die Kandidaten-ID aus dem Login
+   - wenn noch kein Freitext vorhanden ist, schicke ich Status 404 zurück
+ */
 
-    try {
-        Optional<Kandidat> kandidatOpt = kandidatenService.setzeFreitextEinmalig(kandidatId, freitext);
+    public ResponseEntity<?> holeFreitext(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
 
-        if (kandidatOpt.isEmpty()) {
+        Optional<String> freitextOpt = kandidatenService.holeFreitextNachId(kandidatId);
+
+        if (freitextOpt.isEmpty() || freitextOpt.get() == null || freitextOpt.get().isBlank()) {
             return ResponseEntity.status(404)
                     .body(Map.of(
                             "ok", false,
-                            "message", "Kein Kandidat mit dieser ID gefunden"
+                            "message", "Kein Freitext für diesen Kandidaten vorhanden"
                     ));
         }
 
         return ResponseEntity.ok(Map.of(
                 "ok", true,
-                "freitext", kandidatOpt.get().getFreitext()
+                "freitext", freitextOpt.get()
         ));
-
-    } catch (IllegalStateException e) {
-        return ResponseEntity.status(409)
-                .body(Map.of(
-                        "ok", false,
-                        "message", "Freitext kann nur einmal gesetzt werden"
-                ));
-    }
-}
-
-    // GET /api/profil/kandidaten/{id}/freitext
-@GetMapping("/{id}/freitext")
-/* Erweiterung von Erdelina Zenuni (Freitext-Feld):
-   - wird vom Frontend aufgerufen, um den gespeicherten Profil-Freitext zu laden
-   - in {id} steht wieder die Kandidaten-ID aus dem Login
-   - wenn noch kein Freitext vorhanden ist, schicke ich Status 404 zurück
- */
-public ResponseEntity<?> holeFreitext(@PathVariable String id) {
-    UUID kandidatId;
-    try {
-        kandidatId = UUID.fromString(id);
-    } catch (IllegalArgumentException e) {
-        return ResponseEntity.badRequest()
-                .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
     }
 
-    Optional<String> freitextOpt = kandidatenService.holeFreitextNachId(kandidatId);
+    // PROFILBILD HOCHLADEN:
 
-    if (freitextOpt.isEmpty() || freitextOpt.get() == null || freitextOpt.get().isBlank()) {
-        return ResponseEntity.status(404)
-                .body(Map.of(
-                        "ok", false,
-                        "message", "Kein Freitext für diesen Kandidaten vorhanden"
-                ));
+    @PostMapping("/{id}/profilbild")
+    public ResponseEntity<?> uploadProfilbild(
+            @PathVariable("id") String id,//aus URL wir ID rausgelesen
+            @RequestParam("datei") MultipartFile datei//gesendetes bild wird in datei gespeichert.MultipartFile ist der spring typ fuer dateien
+    ) {
+        //id(String) wird versucht in UUID umzuwandeln und in kandidatenID gespeichert
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+
+        // prueft ob datei da ist und ob diese leer ist
+        if (datei == null || datei.isEmpty()) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Keine Datei hochgeladen"));
+        }
+
+        // prueft was fuer eine dateityp es ist. soll image sein
+        String contentType = datei.getContentType();
+        if (contentType == null || !contentType.startsWith("image/")) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Nur Bilddateien sind erlaubt"));
+        }
+
+        try {
+            profilbildService.speichereProfilbild(kandidatId, datei);//speichert bild
+
+            return ResponseEntity.ok(
+                    Map.of(
+                            "ok", true,
+                            "message", "Profilbild erfolgreich hochgeladen."
+                    )
+            );
+            //Fehler, wenn kandidat nicht gefunden wurde
+        } catch (IllegalArgumentException e) {
+
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of("ok", false, "message", e.getMessage()));
+        } catch (IOException e) {//z.b.falls Festplatte voll(kein speicherplatz
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("ok", false, "message", "Profilbild konnte nicht gespeichert werden."));
+        }
     }
 
-    return ResponseEntity.ok(Map.of(
-            "ok", true,
-            "freitext", freitextOpt.get()
-    ));
+    // PROFILBILD LADEN:
+
+    @GetMapping("/{id}/profilbild")
+    public ResponseEntity<?> getProfilbild(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);//id:String in UUID umwandeln, damit spaeter mit kandidaten verglichen werden kann
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of(
+                            "ok", false,
+                            "message", "Ungültige Kandidaten-ID"
+                    ));
+        }
+
+        try {
+            // wenn ein bild da ist wird es geladen
+            Optional<Resource> bildOpt = profilbildService.ladeProfilbild(kandidatId);
+
+            if (bildOpt.isEmpty()) {
+                return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of(
+                                "ok", false,
+                                "message", "Kein Profilbild für diesen Kandidaten gefunden"
+                        ));
+            }
+
+            Resource bild = bildOpt.get();//wird in bild gepeichert
+
+            // 3. datei-Type bestimmen damit Browser anzeigen kann, pfad erkennen von datei
+            String contentType = Files.probeContentType(Paths.get(bild.getFile().getAbsolutePath()));
+            if (contentType == null) {
+                contentType = MediaType.APPLICATION_OCTET_STREAM_VALUE;
+            }
+
+            return ResponseEntity.ok()
+                    .contentType(MediaType.parseMediaType(contentType))
+                    .body(bild);
+
+        } catch (IllegalArgumentException e) {//falls id zu keinem kandidaten passt
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(Map.of(
+                            "ok", false,
+                            "message", e.getMessage()
+                    ));
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of(
+                            "ok", false,
+                            "message", "Fehler beim Lesen des Profilbildes"
+                    ));
+        }
+    }
+
+    // PROFILBILD LÖSCHEN :
+
+    @DeleteMapping("/{id}/profilbild")
+    public ResponseEntity<?> deleteProfilbild(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+
+        try {//Profilbild wird durch Kandidaten-ID gefunden
+            profilbildService.loescheProfilbild(kandidatId);
+            return ResponseEntity.ok(
+                    Map.of(
+                            "ok", true,
+                            "message", "Profilbild wurde gelöscht."
+                    )
+            );
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", e.getMessage()));
+        } catch (IOException e) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(Map.of("ok", false, "message", "Profilbild konnte nicht gelöscht werden."));
+        }
+    }
 }
-
-}
-
-

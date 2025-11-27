@@ -60,4 +60,16 @@ public class Kandidat {
     public boolean checkPasswort(String eingabe, BCryptPasswordEncoder encoder) {
         return encoder.matches(eingabe, this.passwort);
     }
+    //Profilbild:
+    @Column(name = "profilbild_dateiname")
+    private String profilbildDateiname;
+
+
+    public String getProfilbildDateiname() {
+        return profilbildDateiname;
+    }
+
+    public void setProfilbildDateiname(String profilbildDateiname) {
+        this.profilbildDateiname = profilbildDateiname;
+    }
 }
