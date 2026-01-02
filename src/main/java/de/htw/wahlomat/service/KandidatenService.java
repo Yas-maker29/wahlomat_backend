@@ -8,7 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.UUID;
 
-
+//CHECK ; HASH ; SAVE
 @Service
 public class KandidatenService {
 
@@ -60,6 +60,51 @@ public class KandidatenService {
         return kandidatenRepository.findById(kandidatId)
                 .map(Kandidat::getFreitext);
     }
+
+//setzt matrikelnummer für ein kandidaten und darf nur einmal eindeutig gesetzt werden
+
+    @Transactional
+    public void setzeMatrikelnummerEinmalig(UUID kandidatId, String matrikelnummer) {
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden."));
+        if (matrikelnummer == null || matrikelnummer.isBlank()) {
+            throw new IllegalArgumentException("Matrikelnummer darf nicht leer sein.");
+        }
+        // nur einmal setzen
+        if (kandidat.getMatrikelnummer() != null && !kandidat.getMatrikelnummer().isBlank()) {
+            throw new IllegalStateException("Matrikelnummer kann nur einmal gesetzt werden.");
+        }   // unique check
+        if (kandidatenRepository.findByMatrikelnummer(matrikelnummer).isPresent()) {
+            throw new IllegalArgumentException("Matrikelnummer ist bereits vergeben.");
+        }   kandidat.setMatrikelnummer(matrikelnummer);
+        kandidatenRepository.save(kandidat);
+    }
+    // setzt oder überschreibt den Studiengang eines Kandidaten
+    @Transactional
+    public void setzeStudiengang(UUID kandidatId, String studiengang) {
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden."));
+        if (studiengang == null || studiengang.isBlank()) {
+            throw new IllegalArgumentException("Studiengang darf nicht leer sein.");
+        }
+        kandidat.setStudiengang(studiengang);
+        kandidatenRepository.save(kandidat);
+    }
+    // verknüpft Kandidaten mit einem Fachbereich über die Fachbereich-ID
+// speichert die Fachbereich-ID beim Kandidaten
+// Fachbereich selbst liegt in einer eigenen Tabelle
+
+    @Transactional
+   public void setzeFachbereich(UUID kandidatId, UUID fachbereichId) {
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden."));
+        if (fachbereichId == null) {
+            throw new IllegalArgumentException("fachbereichId fehlt.");
+        }   kandidat.setFachbereichId(fachbereichId);
+        kandidatenRepository.save(kandidat);
+    }
+
+
 }
 
 

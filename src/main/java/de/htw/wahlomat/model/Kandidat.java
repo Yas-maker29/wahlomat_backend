@@ -72,4 +72,27 @@ public class Kandidat {
     public void setProfilbildDateiname(String profilbildDateiname) {
         this.profilbildDateiname = profilbildDateiname;
     }
+
+    @Column(name = "matrikelnummer", unique = true, length = 20)
+    //das ist die eindeutige martikelnummer eines kandidaten, darf nur einmal gesetzt und nicht doppelt vorkommen
+    private String matrikelnummer;
+
+    @Column(name = "studiengang", length = 255)
+    //studeingang eingabe als klartext
+    private String studiengang;
+
+    // speichert nur die UUID vom Fachbereich (FK in DB)
+    @Column(name = "fachbereich_id")
+    //speichert uuid des fachbereich, ist ein fremdschlüssel auf die tabelle fachbereich
+    private UUID fachbereichId;
+    public String getMatrikelnummer() { return matrikelnummer; }
+    public void setMatrikelnummer(String matrikelnummer) { this.matrikelnummer = matrikelnummer; }
+
+    public String getStudiengang() { return studiengang; }
+    public void setStudiengang(String studiengang) { this.studiengang = studiengang; }
+
+    public UUID getFachbereichId() { return fachbereichId; }
+    public void setFachbereichId(UUID fachbereichId) { this.fachbereichId = fachbereichId; }
+
+
 }

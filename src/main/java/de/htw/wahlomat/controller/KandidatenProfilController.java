@@ -43,9 +43,11 @@ public class KandidatenProfilController {
     die sich das Frontend beim Login gemerkt hat
      */
 
+    //HOLT VORNAME UND NACHNAME VON ID
     public ResponseEntity<?> holeNamen(@PathVariable String id) {//@PathVariable String id holt aus URL die ID und speichert in den String id
         UUID idTypUUID;
         try {
+
             idTypUUID = UUID.fromString(id);
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest()
@@ -74,7 +76,7 @@ public class KandidatenProfilController {
    - Freitext darf nur einmal gesetzt werden,wenn schon Text vorhanden ist,
      gebe ich Status 409 zurück
  */
-
+//SERVICE ERLAUBT NUR EINMAL FREITEXT SCHREIBEN
     public ResponseEntity<?> setzeFreitext(
             @PathVariable String id,
             @RequestParam
@@ -119,7 +121,7 @@ public class KandidatenProfilController {
    - in {id} steht wieder die Kandidaten-ID aus dem Login
    - wenn noch kein Freitext vorhanden ist, schicke ich Status 404 zurück
  */
-
+//WENN FREITEXT LEER IST DANN 404
     public ResponseEntity<?> holeFreitext(@PathVariable String id) {
         UUID kandidatId;
         try {
@@ -275,5 +277,110 @@ public class KandidatenProfilController {
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
                     .body(Map.of("ok", false, "message", "Profilbild konnte nicht gelöscht werden."));
         }
+    }
+
+    // POST /api/profil/kandidaten/{id}/matrikelnummer
+    // setzt die Matrikelnummer einmalig für einen Kandidaten
+
+    @PostMapping("/{id}/matrikelnummer")
+    public ResponseEntity<?> setzeMatrikelnummer(@PathVariable String id,
+                                                 @RequestParam String matrikelnummer) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        try {
+            kandidatenService.setzeMatrikelnummerEinmalig(kandidatId, matrikelnummer);
+            return ResponseEntity.ok(Map.of("ok", true, "matrikelnummer", matrikelnummer));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.status(409).body(Map.of("ok", false, "message", e.getMessage()));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "message", e.getMessage()));
+        }
+    }
+
+    // GET /api/profil/kandidaten/{id}/matrikelnummer
+    // liefert die gespeicherte Matrikelnummer eines Kandidaten
+
+    @GetMapping("/{id}/matrikelnummer")
+    public ResponseEntity<?> holeMatrikelnummer(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        return kandidatenRepository.findById(kandidatId)
+                .map(k -> ResponseEntity.ok(Map.of("ok", true, "matrikelnummer", k.getMatrikelnummer())))
+                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+    }
+    // POST /api/profil/kandidaten/{id}/studiengang
+    // setzt den Studiengang für einen Kandidaten
+    @PostMapping("/{id}/studiengang")
+    public ResponseEntity<?> setzeStudiengang(@PathVariable String id,
+                                              @RequestParam String studiengang) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        try {
+            kandidatenService.setzeStudiengang(kandidatId, studiengang);
+            return ResponseEntity.ok(Map.of("ok", true, "studiengang", studiengang));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "message", e.getMessage()));
+        }
+    }
+    // GET /api/profil/kandidaten/{id}/studiengang
+    @GetMapping("/{id}/studiengang")
+    public ResponseEntity<?> holeStudiengang(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        return kandidatenRepository.findById(kandidatId)
+                .map(k -> ResponseEntity.ok(Map.of("ok", true, "studiengang", k.getStudiengang())))
+                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+    }
+    // POST /api/profil/kandidaten/{id}/fachbereich
+    // verknüpft Kandidaten mit einem Fachbereich über dessen ID
+    @PostMapping("/{id}/fachbereich")
+    public ResponseEntity<?> setzeFachbereich(@PathVariable String id, @RequestParam UUID fachbereichId) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        try {
+            kandidatenService.setzeFachbereich(kandidatId, fachbereichId);
+            return ResponseEntity.ok(Map.of("ok", true, "fachbereichId", fachbereichId));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(Map.of("ok", false, "message", e.getMessage()));
+        }
+    }
+    // GET /api/profil/kandidaten/{id}/fachbereich
+    @GetMapping("/{id}/fachbereich")
+    public ResponseEntity<?> holeFachbereich(@PathVariable String id) {
+        UUID kandidatId;
+        try {
+            kandidatId = UUID.fromString(id);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest()
+                    .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
+        }
+        return kandidatenRepository.findById(kandidatId)
+                .map(k -> ResponseEntity.ok(Map.of("ok", true, "fachbereichId", k.getFachbereichId())))
+                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
     }
 }
