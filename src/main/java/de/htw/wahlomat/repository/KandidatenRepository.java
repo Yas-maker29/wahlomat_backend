@@ -23,4 +23,7 @@ public interface KandidatenRepository extends JpaRepository<Kandidat, UUID> {
     diese methode gibt ein lehres optional-objekt an die KandidatenService-klasse zurueck, wenn die email
     noch nicht in der DB existiert.
      */
+
+    //genutzt um zu prüfen ob eine matrikelnummer chon vergeben wird
+    Optional<Kandidat> findByMatrikelnummer(String matrikelnummer);
 }
