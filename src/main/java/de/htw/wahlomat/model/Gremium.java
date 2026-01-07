@@ -3,28 +3,47 @@ package de.htw.wahlomat.model;
 import jakarta.persistence.*;
 import java.util.UUID;
 
+<<<<<<< src/main/java/de/htw/wahlomat/model/Gremium.java
+// Dieses Model bildet die Tabelle "gremium" in der Datenbank ab.
+// Es wird von JPA/Hibernate verwendet, um Daten zu speichern und abzurufen.
 @Entity
+// Name der Tabelle in der PostgreSQL-Datenbank
 @Table(name = "gremium")
 public class Gremium {
+
+    // Eindeutige ID des Gremiums, wird automatisch generiert
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+    @Column(name = "gremium_id", updatable = false, nullable = false)
+    private UUID gremiumId;
 
-    @Column(nullable = false)
+    // Name des Gremiums (z.B. "Fachbereichsrat"), darf nicht leer sein
+    @Column(name = "name", nullable = false, length = 255)
     private String name;
 
-    @Column(name = "fachbereich_id")
-    private UUID fachbereichId;
+    // Referenz auf ein Fachbereich-Objekt (nicht nur ein String)
+    // Die Beziehung wird ueber die Spalte "fachbereich_id" in der DB abgebildet
+    // Fetch = LAZY bedeutet: Fachbereich wird erst geladen, wenn wirklich darauf zugegriffen wird
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fachbereich_id")
+    private Fachbereich fachbereich;
 
-    protected Gremium() {}
-    public Gremium(String name, UUID fachbereichId) {
-        this.name = name;
-        this.fachbereichId = fachbereichId;
+    // Leerer Konstruktor wird von JPA/Hibernate benoetigt
+    public Gremium() {}
+
+    // Getter fuer die ID (wird fuer die API und DB-Zugriffe benoetigt)
+    public UUID getGremiumId() {
+        return gremiumId;
     }
-    // Getters and Setters...
-    public UUID getId() { return id; }
-    public String getName() { return name; }
-    public void setName(String name) { this.name = name; }
-    public UUID getFachbereichId() { return fachbereichId; }
-    public void setFachbereichId(UUID fachbereichId) { this.fachbereichId = fachbereichId; }
+
+    // Getter fuer den Namen
+    public String getName() {
+        return name;
+    }
+
+    // Getter fuer den verknuepften Fachbereich
+    // Wird z.B. im Service benutzt, um den Fachbereichsnamen fuer das DTO zu holen
+    public Fachbereich getFachbereich() {
+        return fachbereich;
+    }
 }
