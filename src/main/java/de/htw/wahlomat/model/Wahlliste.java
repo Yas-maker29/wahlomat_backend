@@ -2,24 +2,29 @@ package de.htw.wahlomat.model;
 
 import jakarta.persistence.*;
 import java.util.UUID;
+
 @Entity
 @Table(name = "wahlliste")
 public class Wahlliste {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(name = "listenname",nullable = false)
+    private String listenname;
 
-    @ManyToOne
-    @JoinColumn(name = "gremium_id", nullable = false)
-    private Gremium gremium;
+    @Column(name = "gremium_id", nullable = false)
+    private UUID gremiumId;
 
-    @ManyToOne
-    @JoinColumn(name = "fachbereich_id", nullable = true)
-    private Fachbereich fachbereich; // OPTIONAL
+    protected Wahlliste() {}
 
-    // Getter / Setter
+    public Wahlliste(String listenname, UUID gremiumId) {
+        this.listenname = listenname;
+        this.gremiumId = gremiumId;
+    }
+
+    public UUID getId() { return id; }
+    public String getListenname() { return listenname; }
+    public UUID getGremiumId() { return gremiumId; }
 }
