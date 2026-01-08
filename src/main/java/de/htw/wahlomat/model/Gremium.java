@@ -3,7 +3,6 @@ package de.htw.wahlomat.model;
 import jakarta.persistence.*;
 import java.util.UUID;
 
-
 // Dieses Model bildet die Tabelle "gremium" in der Datenbank ab.
 // Es wird von JPA/Hibernate verwendet, um Daten zu speichern und abzurufen.
 @Entity
