@@ -7,3 +7,4 @@ import java.util.UUID;
 
 @Repository
 public interface WahllisteRepository extends JpaRepository<Wahlliste, UUID> {}
+
