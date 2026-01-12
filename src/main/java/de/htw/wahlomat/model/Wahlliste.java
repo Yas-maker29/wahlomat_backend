@@ -11,20 +11,21 @@ public class Wahlliste {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(name = "listenname",nullable = false)
+    @Column(name = "listenname", nullable = false)
     private String listenname;
 
-    @Column(name = "gremium_id", nullable = false)
-    private UUID gremiumId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "gremium_id", nullable = false)
+    private Gremium gremium;
 
     protected Wahlliste() {}
 
-    public Wahlliste(String listenname, UUID gremiumId) {
+    public Wahlliste(String listenname, Gremium gremium) {
         this.listenname = listenname;
-        this.gremiumId = gremiumId;
+        this.gremium = gremium;
     }
 
     public UUID getId() { return id; }
     public String getListenname() { return listenname; }
-    public UUID getGremiumId() { return gremiumId; }
+    public Gremium getGremium() { return gremium; }
 }
