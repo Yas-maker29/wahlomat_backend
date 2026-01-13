@@ -11,6 +11,11 @@ public class Waehler {
     @GeneratedValue(strategy = GenerationType.AUTO)   // ID automatisch von Hibernate als UUID erzeugt
     @Column(name = "id", nullable = false, updatable = false, columnDefinition = "uuid")
     private UUID id;
+//fachbereich als filter für matches dann
+    //al fk gespeichert
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "fachbereich_id")
+    private Fachbereich fachbereich;
 
     // leerer Konstruktor,den JPA/Spring braucht. Den benutzen wir nicht selbst.
     public Waehler() {}
@@ -19,4 +24,7 @@ public class Waehler {
     public UUID getId() {
         return id;   // einfach nur ID vom Wähler
     }
+    public Fachbereich getFachbereich() { return fachbereich; }
+    public void setFachbereich(Fachbereich fachbereich) { this.fachbereich = fachbereich; }
+
 }
