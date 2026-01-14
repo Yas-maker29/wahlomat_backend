@@ -44,8 +44,8 @@ public class KandidatAussageBewertungService {
         int punkte = request.getPunkte();
 
         // 1. Validierung der Punkte (entspricht der CHECK-Constraint in SQL)
-        if (punkte < 1 || punkte > 10) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Punkte müssen zwischen 1 und 10 liegen.");
+        if (punkte < 0 || punkte > 10) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Punkte müssen zwischen 0 und 10 liegen.");
         }
 
         // 2. Prüfen, ob Kandidat und Aussage existieren (entspricht den FOREIGN KEY Constraints)

@@ -64,6 +64,12 @@ out/
 # JIRA plugin
 atlassian-ide-plugin.xml
 
+# Ordner für Profilbild-Uploads bleibt im Repository,
+# hochgeladene Bilddateien sollen jedoch nicht versioniert werden
+uploads/profilbilder/*
+!uploads/profilbilder/.gitkeep
+
+
 # Cursive Clojure plugin
 .idea/replstate.xml
 
