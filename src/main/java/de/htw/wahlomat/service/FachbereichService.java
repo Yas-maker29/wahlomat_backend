@@ -1,7 +1,6 @@
 package de.htw.wahlomat.service;
 
 import de.htw.wahlomat.dto.FachbereichAntwort;
-import de.htw.wahlomat.dto.FachbereichRequest;
 import de.htw.wahlomat.model.Fachbereich;
 import de.htw.wahlomat.repository.FachbereichRepository;
 import org.springframework.http.HttpStatus;
@@ -20,21 +19,7 @@ public class FachbereichService {
         this.fachbereichRepository = fachbereichRepository;
     }
 
-    //erstellt einen neuen fachbereich und prüft dass name nich leer ist oder schon existiert
-    public FachbereichAntwort erstelle(FachbereichRequest anfrage) {
-        String name = anfrage.name();
 
-        if (name == null || name.isBlank()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Name darf nicht leer sein.");
-        }
-
-        if (fachbereichRepository.findByName(name).isPresent()) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Fachbereich existiert bereits.");
-        }
-
-        Fachbereich fb = fachbereichRepository.save(new Fachbereich(name));
-        return new FachbereichAntwort(fb.getId(), fb.getName());
-    }
 //hier liefert alle fachbereiche zb für auswahlfeld in die website dann
     public List<FachbereichAntwort> holeAlle() {
         return fachbereichRepository.findAll().stream()
