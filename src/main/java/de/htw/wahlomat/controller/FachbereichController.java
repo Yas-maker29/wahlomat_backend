@@ -1,7 +1,6 @@
 package de.htw.wahlomat.controller;
 
 import de.htw.wahlomat.dto.FachbereichAntwort;
-import de.htw.wahlomat.dto.FachbereichRequest;
 import de.htw.wahlomat.service.FachbereichService;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,12 +17,7 @@ public class FachbereichController {
         this.fachbereichService = fachbereichService;
     }
 
-    // POST /api/fachbereiche
-    // legt einen neuen Fachbereich an (ID wird automatisch als UUID generiert)
-    @PostMapping
-    public FachbereichAntwort erstelle(@RequestBody FachbereichRequest anfrage) {
-        return fachbereichService.erstelle(anfrage);
-    }
+
 
     // GET /api/fachbereiche
     //liefert alle fahcbereichen
