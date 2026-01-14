@@ -39,10 +39,10 @@ public class WaehlerAussageBewertungService {
         int punkte = request.getPunkte();
 
         // 1. Punkte prüfen (1 bis 10)
-        if (punkte < 1 || punkte > 10) {
+        if (punkte < 0 || punkte > 10) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Punkte müssen zwischen 1 und 10 liegen."
+                    "Punkte müssen zwischen 0 und 10 liegen."
             );
         }
 
