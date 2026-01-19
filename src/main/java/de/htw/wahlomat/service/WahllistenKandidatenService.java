@@ -2,6 +2,7 @@ package de.htw.wahlomat.service;
 
 import de.htw.wahlomat.dto.KandidatListenDto;
 import de.htw.wahlomat.model.Kandidat;
+import de.htw.wahlomat.model.WahllisteKandidat;
 import de.htw.wahlomat.repository.KandidatenRepository;
 import de.htw.wahlomat.repository.WahllisteKandidatRepository;
 import de.htw.wahlomat.repository.WahllisteRepository;
@@ -63,5 +64,30 @@ public class WahllistenKandidatenService {
                         k.getNachname()
                 ))
                 .toList();
+    }
+
+    public void entferneKandidatVonWahlliste(UUID wahllisteId, UUID kandidatId) {
+
+        // 404, wenn Wahlliste nicht existiert
+        if (!wahllisteRepository.existsById(wahllisteId)) {
+            throw new ResponseStatusException(
+                    HttpStatus.NOT_FOUND,
+                    "Wahlliste nicht gefunden: " + wahllisteId
+            );
+        }
+        //wenn kandidat nicht existiert
+        if (!kandidatenRepository.existsById(kandidatId)) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Kandidat nicht gefunden: " + kandidatId);
+        }
+        // falls kandidat nicht auf liste steht
+        WahllisteKandidat zuordnung = wahllisteKandidatRepository
+                .findByWahllisteIdAndKandidatId(wahllisteId, kandidatId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Kandidat ist nicht auf dieser Wahlliste eingetragen."
+                ));
+
+        // Nur die Zuordnung loeschen , kandidat wird nicht geloescht
+        wahllisteKandidatRepository.delete(zuordnung);
     }
 }
