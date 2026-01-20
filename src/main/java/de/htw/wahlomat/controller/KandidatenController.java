@@ -12,7 +12,8 @@ import de.htw.wahlomat.dto.FehlerAntwort;
 import jakarta.validation.ConstraintViolation;//damit Spring ConstraintViolation-Objekt erzeugen kann
 import jakarta.validation.ConstraintViolationException;
 import java.util.stream.Collectors;
-
+import de.htw.wahlomat.dto.KandidatListenDto;
+import java.util.List;
 
 
 
@@ -79,6 +80,11 @@ public class KandidatenController {
         return ResponseEntity
                 .badRequest()//status 400 zurueckeben(Fehler)
                 .body(new FehlerAntwort(false, fehlertexte)); //gibt String mit fehler messaeges zurueck
+    }
+
+    @GetMapping("/admin/kandidaten")
+    public ResponseEntity<List<KandidatListenDto>> holeAlleKandidatenFuerAdmin() {
+        return ResponseEntity.ok(kandidatenService.holeAlleKandidatenAlphabetisch());
     }
 }
 

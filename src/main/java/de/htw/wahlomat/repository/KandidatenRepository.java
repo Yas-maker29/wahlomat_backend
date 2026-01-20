@@ -4,6 +4,7 @@ import de.htw.wahlomat.model.Kandidat;
 import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.List;
 
 /*
  * verbindung zur DB
@@ -26,4 +27,6 @@ public interface KandidatenRepository extends JpaRepository<Kandidat, UUID> {
 
     //genutzt um zu prüfen ob eine matrikelnummer chon vergeben wird
     Optional<Kandidat> findByMatrikelnummer(String matrikelnummer);
+
+    List<Kandidat> findAllByOrderByNachnameAscVornameAsc();
 }
