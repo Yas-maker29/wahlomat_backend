@@ -7,6 +7,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.Optional;
 import java.util.UUID;
+import de.htw.wahlomat.dto.KandidatListenDto;
+import java.util.List;
+import java.util.stream.Collectors;
+
 
 //CHECK ; HASH ; SAVE
 @Service
@@ -37,6 +41,13 @@ public class KandidatenService {
         // Kandidaten-Objekt wird  erstellt und in DB gespeichert:
         Kandidat kandidat = new Kandidat(vorname, nachname, email, passwortHash);
         return kandidatenRepository.save(kandidat);
+    }
+
+    public List<KandidatListenDto> holeAlleKandidatenAlphabetisch() {
+        return kandidatenRepository.findAllByOrderByNachnameAscVornameAsc()
+                .stream()
+                .map(k -> new KandidatListenDto(k.getId(), k.getVorname(), k.getNachname()))
+                .collect(Collectors.toList());
     }
 
 
@@ -103,7 +114,6 @@ public class KandidatenService {
         }   kandidat.setFachbereichId(fachbereichId);
         kandidatenRepository.save(kandidat);
     }
-
 
 }
 
