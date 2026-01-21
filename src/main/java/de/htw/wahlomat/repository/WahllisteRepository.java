@@ -14,5 +14,6 @@ public interface WahllisteRepository extends JpaRepository<Wahlliste, UUID> {
 
     // Sucht alle globalen Wahllisten, die keinem Fachbereich zugeordnet sind (z. B. Kuratorium)
     List<Wahlliste> findByFachbereichIsNull();
+    List<Wahlliste> findAllByGremium_GremiumId(UUID gremiumId);
 }
 
