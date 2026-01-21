@@ -1,9 +1,13 @@
 package de.htw.wahlomat.controller;
 
 import de.htw.wahlomat.dto.FehlerAntwort;
+import de.htw.wahlomat.dto.WahllisteAntwort;
+import de.htw.wahlomat.model.Wahlliste;
 import de.htw.wahlomat.service.WahllisteService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -45,5 +49,16 @@ public ResponseEntity<FehlerAntwort> entferneKandidat(@PathVariable UUID wahllis
         return ResponseEntity.badRequest().body(new FehlerAntwort(false, e.getMessage()));
     }
 }
-
+    // GET-Endpunkt, um alle verfuegbaren Wahllisten fuer einen Kandidaten abzurufen
+    // Es werden nur Wahllisten zurueckgegeben, die entweder zum Fachbereich des Kandidaten passen
+    // oder keine Fachbereichsbindung haben (globale Listen, z. B. Kuratorium)
+    // Wahllisten von Gremien, die der Kandidat bereits gewaehlt hat, werden ausgefiltert
+    @GetMapping("/kandidaten/{kandidatId}/verfuegbare-wahllisten")
+    public List<WahllisteAntwort> getVerfuegbareWahllisten(
+            @PathVariable UUID kandidatId
+    ) {
+        // Die gesamte Logik zur Ermittlung der verfuegbaren Wahllisten liegt im Service
+        // Dort wird geprueft: Fachbereich, globale Listen und bereits gewaehlte Gremien
+        return wahllisteService.getVerfuegbareWahllisten(kandidatId);
+    }
 }

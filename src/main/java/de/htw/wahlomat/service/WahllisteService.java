@@ -1,10 +1,15 @@
 package de.htw.wahlomat.service;
 
+import de.htw.wahlomat.dto.WahllisteAntwort;
 import de.htw.wahlomat.model.Kandidat;
+import de.htw.wahlomat.model.Wahlliste;
 import de.htw.wahlomat.model.WahllisteKandidat;
 import de.htw.wahlomat.repository.*;
 import org.springframework.stereotype.Service;
-import java.util.List; 
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -47,5 +52,49 @@ public class WahllisteService {
         WahllisteKandidat verknuepfung = wahllisteKandidatRepository.findByWahllisteIdAndKandidatId(wahllisteId, kandidatId)
                 .orElseThrow(() -> new IllegalArgumentException("Kandidat ist nicht auf dieser Liste."));
         wahllisteKandidatRepository.delete(verknuepfung);
+    }
+
+    public List<WahllisteAntwort> getVerfuegbareWahllisten(UUID kandidatId) {
+        // 1. Kandidat aus der Datenbank laden
+        // Falls nicht vorhanden, wird ein Fehler geworfen
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new RuntimeException("Kandidat nicht gefunden"));
+
+        UUID fachbereichId = kandidat.getFachbereichId();
+
+        // 2. Alle relevanten Wahllisten sammeln:
+        //    - Listen, die zum Fachbereich des Kandidaten gehoeren
+        //    - Globale Listen, die keinem Fachbereich zugeordnet sind (z. B. Kuratorium)
+        List<Wahlliste> fachbereichsWahllisten = wahllisteRepository.findByFachbereich_Id(fachbereichId);
+        List<Wahlliste> globaleWahllisten = wahllisteRepository.findByFachbereichIsNull();
+
+        List<Wahlliste> alleWahllisten = new ArrayList<>();
+        alleWahllisten.addAll(fachbereichsWahllisten);
+        alleWahllisten.addAll(globaleWahllisten);
+
+        // 3. Bereits vom Kandidaten gewaehlte Wahllisten abrufen
+        List<WahllisteKandidat> gewaehlt = wahllisteKandidatRepository.findByKandidatId(kandidatId);
+
+        // 4. Gremium-IDs der bereits gewaehlten Listen ermitteln
+        //    Diese Gremien duerfen nicht mehrfach gewaehlt werden
+        Set<UUID> gesperrteGremiumIds = gewaehlt.stream()
+                .map(wk -> wahllisteRepository.findById(wk.getWahllisteId())
+                        .orElseThrow(() -> new RuntimeException("Wahlliste nicht gefunden"))
+                        .getGremium()
+                        .getGremiumId())
+                .collect(Collectors.toSet());
+
+        // 5. Verfuegbare Wahllisten filtern und in DTOs umwandeln
+        //    - Nur Listen, deren Gremium noch nicht gewaehlt wurde
+        //    - Nur notwendige Felder fuer die API werden uebertragen
+        return alleWahllisten.stream()
+                .filter(wl -> !gesperrteGremiumIds.contains(wl.getGremium().getGremiumId()))
+                .map(wl -> new WahllisteAntwort(
+                        wl.getId(),
+                        wl.getListenname(),
+                        wl.getGremium().getGremiumId(),
+                        wl.getGremium().getName()
+                ))
+                .toList();
     }
 }

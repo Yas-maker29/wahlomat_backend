@@ -13,4 +13,7 @@ public interface WahllisteKandidatRepository extends JpaRepository<WahllisteKand
     Optional<WahllisteKandidat> findByWahllisteIdAndKandidatId(UUID wahllisteId, UUID kandidatId);
     
     List<WahllisteKandidat> findByWahllisteId(UUID wahllisteId);
+
+    // Damit bekommt man alle bereits gewaehlten Wahllisten eines Kandidaten
+    List<WahllisteKandidat> findByKandidatId(UUID kandidatId);
 }
