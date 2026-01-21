@@ -61,9 +61,11 @@ public class WahllistenKandidatenService {
                 .map(k -> new KandidatListenDto(
                         k.getId(),
                         k.getVorname(),
-                        k.getNachname()
+                        k.getNachname(),
+                        k.getMatrikelnummer()
                 ))
                 .toList();
+
     }
 
     public void entferneKandidatVonWahlliste(UUID wahllisteId, UUID kandidatId) {
