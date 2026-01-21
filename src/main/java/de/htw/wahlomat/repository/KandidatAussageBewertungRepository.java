@@ -5,6 +5,7 @@ import de.htw.wahlomat.model.KandidatAussageBewertungId;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -16,4 +17,6 @@ public interface KandidatAussageBewertungRepository extends JpaRepository<Kandid
      * Dies wird für die Eindeutigkeitsprüfung benötigt.
      */
     Optional<KandidatAussageBewertung> findByKandidatIdAndAussageId(UUID kandidatId, UUID aussageId);
+    List<KandidatAussageBewertung> findAllByKandidat_Id(UUID kandidatId);
+
 }
