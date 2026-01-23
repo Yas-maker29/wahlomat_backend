@@ -3,7 +3,9 @@ package de.htw.wahlomat.model;
 import jakarta.persistence.*;//fuer die JPA-Annotationen
 
 import java.util.UUID;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 @Entity //die Klasse ist ein DB-Objekt
 @Table(name = "admin")
 public class Admin {
