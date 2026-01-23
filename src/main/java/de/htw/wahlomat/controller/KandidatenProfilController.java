@@ -306,7 +306,6 @@ public class KandidatenProfilController {
 
     // GET /api/profil/kandidaten/{id}/matrikelnummer
     // liefert die gespeicherte Matrikelnummer eines Kandidaten
-
     @GetMapping("/{id}/matrikelnummer")
     public ResponseEntity<?> holeMatrikelnummer(@PathVariable String id) {
         UUID kandidatId;
@@ -316,10 +315,26 @@ public class KandidatenProfilController {
             return ResponseEntity.badRequest()
                     .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
         }
+
         return kandidatenRepository.findById(kandidatId)
-                .map(k -> ResponseEntity.ok(Map.of("ok", true, "matrikelnummer", k.getMatrikelnummer())))
-                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+                .map(k -> {
+                    String matrikelnummer = k.getMatrikelnummer();
+                    if (matrikelnummer == null || matrikelnummer.isBlank()) {
+                        return ResponseEntity.status(409)
+                                .body(Map.of(
+                                        "ok", false,
+                                        "message", "Matrikelnummer noch nicht gesetzt"
+                                ));
+                    }
+                    return ResponseEntity.ok(Map.of(
+                            "ok", true,
+                            "matrikelnummer", matrikelnummer
+                    ));
+                })
+                .orElseGet(() -> ResponseEntity.status(404)
+                        .body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
     }
+
     // POST /api/profil/kandidaten/{id}/studiengang
     // setzt den Studiengang für einen Kandidaten
     @PostMapping("/{id}/studiengang")
@@ -349,10 +364,26 @@ public class KandidatenProfilController {
             return ResponseEntity.badRequest()
                     .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
         }
+
         return kandidatenRepository.findById(kandidatId)
-                .map(k -> ResponseEntity.ok(Map.of("ok", true, "studiengang", k.getStudiengang())))
-                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+                .map(k -> {
+                    String studiengang = k.getStudiengang();
+                    if (studiengang == null || studiengang.isBlank()) {
+                        return ResponseEntity.status(409)
+                                .body(Map.of(
+                                        "ok", false,
+                                        "message", "Studiengang noch nicht gesetzt"
+                                ));
+                    }
+                    return ResponseEntity.ok(Map.of(
+                            "ok", true,
+                            "studiengang", studiengang
+                    ));
+                })
+                .orElseGet(() -> ResponseEntity.status(404)
+                        .body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
     }
+
     // POST /api/profil/kandidaten/{id}/fachbereich
     // verknüpft Kandidaten mit einem Fachbereich über dessen ID
     @PostMapping("/{id}/fachbereich")
@@ -381,9 +412,24 @@ public class KandidatenProfilController {
             return ResponseEntity.badRequest()
                     .body(Map.of("ok", false, "message", "Ungültige Kandidaten-ID"));
         }
+
         return kandidatenRepository.findById(kandidatId)
-                .map(k -> ResponseEntity.ok(Map.of("ok", true, "fachbereichId", k.getFachbereichId())))
-                .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+                .map(k -> {
+                    UUID fachbereichId = k.getFachbereichId();
+                    if (fachbereichId == null) {
+                        return ResponseEntity.status(409)
+                                .body(Map.of(
+                                        "ok", false,
+                                        "message", "Fachbereich noch nicht gesetzt"
+                                ));
+                    }
+                    return ResponseEntity.ok(Map.of(
+                            "ok", true,
+                            "fachbereichId", fachbereichId
+                    ));
+                })
+                .orElseGet(() -> ResponseEntity.status(404)
+                        .body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
     }
 
     // Loescht einen Kandidaten anhand seiner ID vollstaendig aus dem System
