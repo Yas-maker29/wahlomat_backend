@@ -11,6 +11,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.web.server.ResponseStatusException;
+import de.htw.wahlomat.dto.KandidatBewertungDto;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import java.util.UUID;
 
@@ -65,5 +68,13 @@ public class KandidatAussageBewertungService {
         KandidatAussageBewertung neueBewertung = new KandidatAussageBewertung(kandidat, aussage, punkte);
 
         return bewertungRepository.save(neueBewertung);
+    }
+
+
+    public List<KandidatBewertungDto> holeBewertungenVonKandidat(UUID kandidatId) {
+        return bewertungRepository.findAllByKandidat_Id(kandidatId)
+                .stream()
+                .map(b -> new KandidatBewertungDto(b.getAussage().getId(), b.getPunkte()))
+                .collect(Collectors.toList());
     }
 }
