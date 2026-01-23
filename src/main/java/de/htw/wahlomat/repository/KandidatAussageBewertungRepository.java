@@ -19,4 +19,7 @@ public interface KandidatAussageBewertungRepository extends JpaRepository<Kandid
     Optional<KandidatAussageBewertung> findByKandidatIdAndAussageId(UUID kandidatId, UUID aussageId);
     List<KandidatAussageBewertung> findAllByKandidat_Id(UUID kandidatId);
 
+    // Loescht alle Eintraege, die der angegebenen Kandidat-ID zugeordnet sind
+    void deleteByKandidatId(UUID kandidatId);
+
 }

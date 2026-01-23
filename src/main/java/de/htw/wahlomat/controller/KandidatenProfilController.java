@@ -1,5 +1,6 @@
 package de.htw.wahlomat.controller;
 
+import de.htw.wahlomat.dto.KandidatenProfilDto;
 import de.htw.wahlomat.model.Kandidat;
 import de.htw.wahlomat.repository.KandidatenRepository;
 import de.htw.wahlomat.service.KandidatProfilbildService;
@@ -11,6 +12,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.nio.file.Files;
@@ -382,5 +384,36 @@ public class KandidatenProfilController {
         return kandidatenRepository.findById(kandidatId)
                 .map(k -> ResponseEntity.ok(Map.of("ok", true, "fachbereichId", k.getFachbereichId())))
                 .orElseGet(() -> ResponseEntity.status(404).body(Map.of("ok", false, "message", "Kandidat nicht gefunden")));
+    }
+
+    // Loescht einen Kandidaten anhand seiner ID vollstaendig aus dem System
+    @DeleteMapping("/admin/kandidaten/{kandidatId}")
+    public ResponseEntity<Void> deleteKandidat(@PathVariable UUID kandidatId) {
+        kandidatenService.deleteKandidatKomplett(kandidatId);
+        return ResponseEntity.noContent().build(); // Erfolgreiche Loeschung ohne Rueckgabewert
+    }
+
+    // Gibt das Profil eines Kandidaten als DTO zurueck, basierend auf der angegebenen ID
+    @GetMapping("/admin/kandidaten/{kandidatId}/profil")
+    public ResponseEntity<KandidatenProfilDto> getProfil(@PathVariable UUID kandidatId) {
+        // Suche den Kandidaten in der Datenbank; wirf 404-Fehler, falls nicht gefunden
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Kandidat nicht gefunden"));
+
+        // Setze den vollstaendigen Namen aus Vorname und Nachname zusammen
+        String name = kandidat.getVorname() + " " + kandidat.getNachname();
+        // Hole den optionalen Freitext des Kandidaten
+        String text = kandidat.getFreitext();
+
+        // Erstelle ein DTO-Objekt mit den relevanten Profildaten
+        KandidatenProfilDto dto = new KandidatenProfilDto(
+                name,
+                text,
+                kandidat.getMatrikelnummer(),
+                kandidat.getStudiengang(),
+                kandidat.getFachbereichId()
+        );
+
+        return ResponseEntity.ok(dto); // Gebe das Profil-DTO mit HTTP-Status 200 zurueck
     }
 }

@@ -1,6 +1,8 @@
 package de.htw.wahlomat.service;
 
+import de.htw.wahlomat.repository.WahllisteKandidatRepository;
 import de.htw.wahlomat.model.Kandidat;
+import de.htw.wahlomat.repository.KandidatAussageBewertungRepository;
 import de.htw.wahlomat.repository.KandidatenRepository;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -18,11 +20,15 @@ public class KandidatenService {
 
     private final KandidatenRepository kandidatenRepository;
     private final BCryptPasswordEncoder passwortEncoder = new BCryptPasswordEncoder();
+    private final KandidatAussageBewertungRepository kandidatAussageBewertungRepository;
+    private final WahllisteKandidatRepository wahllisteKandidatRepository;
     //BCryptPasswordEncoder ist eine klasse aus Spring. sie verschluesselt das passwort, bevor es in die DB kommt
 
     // Konstruktor:
-    public KandidatenService(KandidatenRepository kandidatenRepository) {
+    public KandidatenService(KandidatenRepository kandidatenRepository, KandidatAussageBewertungRepository kandidatAussageBewertungRepository, WahllisteKandidatRepository wahllisteKandidatRepository) {
         this.kandidatenRepository = kandidatenRepository; //ein Objekt vom Interface kandidatenRepository wird uebergebn
+        this.kandidatAussageBewertungRepository = kandidatAussageBewertungRepository;
+        this.wahllisteKandidatRepository = wahllisteKandidatRepository;
     }
 
     @Transactional
@@ -72,7 +78,7 @@ public class KandidatenService {
                 .map(Kandidat::getFreitext);
     }
 
-//setzt matrikelnummer für ein kandidaten und darf nur einmal eindeutig gesetzt werden
+    // setzt matrikelnummer für ein kandidaten und darf nur einmal eindeutig gesetzt werden
 
     @Transactional
     public void setzeMatrikelnummerEinmalig(UUID kandidatId, String matrikelnummer) {
@@ -102,11 +108,11 @@ public class KandidatenService {
         kandidatenRepository.save(kandidat);
     }
     // verknüpft Kandidaten mit einem Fachbereich über die Fachbereich-ID
-// speichert die Fachbereich-ID beim Kandidaten
-// Fachbereich selbst liegt in einer eigenen Tabelle
+    // speichert die Fachbereich-ID beim Kandidaten
+    // Fachbereich selbst liegt in einer eigenen Tabelle
 
     @Transactional
-   public void setzeFachbereich(UUID kandidatId, UUID fachbereichId) {
+    public void setzeFachbereich(UUID kandidatId, UUID fachbereichId) {
         Kandidat kandidat = kandidatenRepository.findById(kandidatId)
                 .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden."));
         if (fachbereichId == null) {
@@ -115,6 +121,20 @@ public class KandidatenService {
         kandidatenRepository.save(kandidat);
     }
 
+    // Fuehrt eine vollstaendige Loeschung eines Kandidaten durch:
+    // Entfernt zuerst alle verknuepften Eintraege in abhaengigen Tabellen,
+    // danach den Kandidaten selbst. Die Operation ist transaktional.
+    @Transactional
+    public void deleteKandidatKomplett(UUID kandidatId) {
+        wahllisteKandidatRepository.deleteByKandidatId(kandidatId);        // Loescht Zuordnungen zu Wahllisten
+        kandidatAussageBewertungRepository.deleteByKandidatId(kandidatId); // Loescht Bewertungen zu Aussagen
+        kandidatenRepository.deleteById(kandidatId);                       // Loescht den Kandidaten endgueltig
+    }
+
+    // Gibt einen Kandidaten anhand seiner ID zurueck; wirft eine Exception, falls nicht gefunden
+    public Kandidat findById(UUID id) {
+        return kandidatenRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden"));
+    }
+
 }
-
-

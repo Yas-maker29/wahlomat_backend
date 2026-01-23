@@ -18,4 +18,7 @@ public interface WahllisteKandidatRepository extends JpaRepository<WahllisteKand
     List<WahllisteKandidat> findByKandidatId(UUID kandidatId);
     List<WahllisteKandidat> findAllByWahllisteId(UUID wahllisteId);
 
+    // Loescht Datensaetze anhand der Kandidat-ID
+    void deleteByKandidatId(UUID kandidatId);
+
 }
