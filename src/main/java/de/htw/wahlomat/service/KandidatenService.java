@@ -137,4 +137,12 @@ public class KandidatenService {
                 .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden"));
     }
 
+    @Transactional
+    public void loescheFreitext(UUID kandidatId) {
+        Kandidat kandidat = kandidatenRepository.findById(kandidatId)
+                .orElseThrow(() -> new IllegalArgumentException("Kandidat nicht gefunden."));
+        kandidat.setFreitext(null);
+        kandidatenRepository.save(kandidat);
+    }
+
 }
