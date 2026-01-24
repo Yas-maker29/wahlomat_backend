@@ -476,4 +476,11 @@ public class KandidatenProfilController {
 
         return ResponseEntity.ok(dto); // Gebe das Profil-DTO mit HTTP-Status 200 zurueck
     }
+
+    // Loescht den Freitext eines Kandidaten (Admin-Zugriff)
+    @DeleteMapping("/admin/kandidaten/{kandidatId}/freitext")
+    public ResponseEntity<Void> adminLoescheFreitext(@PathVariable UUID kandidatId) {
+        kandidatenService.loescheFreitext(kandidatId);
+        return ResponseEntity.noContent().build();
+    }
 }
