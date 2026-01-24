@@ -97,4 +97,14 @@ public class WahllisteService {
                 ))
                 .toList();
     }
+
+    public boolean kandidatHatMindestensEineWahlliste(UUID kandidatId) {
+        if (!kandidatenRepository.existsById(kandidatId)) {
+            throw new RuntimeException("Kandidat nicht gefunden");
+            // wenn du es sauberer willst: ResponseStatusException(404). Aber du nutzt hier aktuell RuntimeException.
+        }
+
+        return wahllisteKandidatRepository.existsByKandidatId(kandidatId);
+    }
+
 }

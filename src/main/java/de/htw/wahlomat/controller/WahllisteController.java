@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.UUID;
+import de.htw.wahlomat.dto.KandidatWahllisteStatusAntwort;
 
 @RestController
 @RequestMapping("/api/wahlliste" )
@@ -60,5 +61,11 @@ public ResponseEntity<FehlerAntwort> entferneKandidat(@PathVariable UUID wahllis
         // Die gesamte Logik zur Ermittlung der verfuegbaren Wahllisten liegt im Service
         // Dort wird geprueft: Fachbereich, globale Listen und bereits gewaehlte Gremien
         return wahllisteService.getVerfuegbareWahllisten(kandidatId);
+    }
+
+    @GetMapping("/kandidaten/{kandidatId}/hat-wahlliste")
+    public KandidatWahllisteStatusAntwort kandidatHatWahlliste(@PathVariable UUID kandidatId) {
+        boolean hat = wahllisteService.kandidatHatMindestensEineWahlliste(kandidatId);
+        return new KandidatWahllisteStatusAntwort(hat);
     }
 }
