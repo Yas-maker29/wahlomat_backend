@@ -1,5 +1,7 @@
 package de.htw.wahlomat.controller;
 
+import de.htw.wahlomat.repository.FachbereichRepository;
+import de.htw.wahlomat.model.Fachbereich;
 import de.htw.wahlomat.dto.KandidatenProfilDto;
 import de.htw.wahlomat.model.Kandidat;
 import de.htw.wahlomat.repository.KandidatenRepository;
@@ -28,17 +30,22 @@ public class KandidatenProfilController {
     private final KandidatenRepository kandidatenRepository;
     private final KandidatenService kandidatenService;
     private final KandidatProfilbildService profilbildService;
+    private final FachbereichRepository fachbereichRepository;
 
-    public KandidatenProfilController(KandidatenRepository kandidatenRepository,
-                                      KandidatenService kandidatenService,
-                                      KandidatProfilbildService profilbildService) {
+    public KandidatenProfilController(
+            KandidatenRepository kandidatenRepository,
+            KandidatenService kandidatenService,
+            KandidatProfilbildService profilbildService,
+            FachbereichRepository fachbereichRepository
+    ) {
         this.kandidatenRepository = kandidatenRepository;
         this.kandidatenService = kandidatenService;
         this.profilbildService = profilbildService;
+        this.fachbereichRepository = fachbereichRepository;
     }
 
     // ================== NAME ==================
-// GET /api/profil/kandidaten/{id}/name
+    // GET /api/profil/kandidaten/{id}/name
     @GetMapping("/{id}/name")
     /*das Frontend ruft die URL auf (es kommt nichts von außen,weil GET und nicht POST-Endpunkt)
     die id steht in Klammern, weil hier immer die passende Kandidaten-ID eingetragen wird,
@@ -451,13 +458,20 @@ public class KandidatenProfilController {
         // Hole den optionalen Freitext des Kandidaten
         String text = kandidat.getFreitext();
 
+        // Fachbereichsnamen laden
+        String fachbereichName = null;
+        if (kandidat.getFachbereichId() != null) {
+            // Hole den Namen aus der Fachbereich-Tabelle
+            Optional<Fachbereich> fachbereichOpt = fachbereichRepository.findById(kandidat.getFachbereichId());
+            fachbereichName = fachbereichOpt.map(Fachbereich::getName).orElse(null);
+        }
         // Erstelle ein DTO-Objekt mit den relevanten Profildaten
         KandidatenProfilDto dto = new KandidatenProfilDto(
                 name,
                 text,
                 kandidat.getMatrikelnummer(),
                 kandidat.getStudiengang(),
-                kandidat.getFachbereichId()
+                fachbereichName
         );
 
         return ResponseEntity.ok(dto); // Gebe das Profil-DTO mit HTTP-Status 200 zurueck

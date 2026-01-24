@@ -8,7 +8,7 @@ import java.util.UUID;
 public class Fachbereich {
 
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.UUID)
     //uuid wird erzeugt
     private UUID id;
 

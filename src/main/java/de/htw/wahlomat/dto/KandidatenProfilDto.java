@@ -8,5 +8,5 @@ public record KandidatenProfilDto(
         String text,
         String matrikelnummer,
         String studiengang,
-        UUID fachbereichId
+        String fachbereichName
 ) {}
