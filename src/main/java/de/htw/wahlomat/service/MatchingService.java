@@ -178,9 +178,9 @@ public class MatchingService {
             int k = kObj;
 
             // beide 0 => ignorieren (damit 0/0 nicht 100% ergibt)
-            if (w == 0 && k == 0) {
+           /* if (w == 0 && k == 0) {
                 continue;
-            }
+            }*/
 
             scoreSum += (MAX_PUNKTE_PRO_AUSSAGE - Math.abs(w - k));
             counted++;
