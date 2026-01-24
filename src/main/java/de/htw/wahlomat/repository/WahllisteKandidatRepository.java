@@ -21,4 +21,6 @@ public interface WahllisteKandidatRepository extends JpaRepository<WahllisteKand
     // Loescht Datensaetze anhand der Kandidat-ID
     void deleteByKandidatId(UUID kandidatId);
 
+    boolean existsByKandidatId(UUID kandidatId);
+
 }
