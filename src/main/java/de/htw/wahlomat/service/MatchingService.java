@@ -51,11 +51,12 @@ public class MatchingService {
         String fbName = (waehler.getFachbereich() != null) ? waehler.getFachbereich().getName() : null;
 
         Map<UUID, Integer> waehlerPunkte = ladeWaehlerPunkte(waehlerId);
-        int anzahlAussagen = waehlerPunkte.size();
 
-        if (anzahlAussagen == 0) {
+
+        if (waehlerPunkte.isEmpty()) {
             return new MatchingAntwort(waehlerId, fbId, fbName, List.of());
         }
+
 
         List<Gremium> gremien = gremiumRepository.findAll();
         List<MatchingGremiumAntwort> ergebnisse = new ArrayList<>();
@@ -112,7 +113,7 @@ public class MatchingService {
             // 5) Scores + Top-3 + Wahllisten im Response
             List<MatchingKandidatAntwort> top = kandidaten.stream()
                     .map(k -> {
-                        double prozent = berechneKandidatProzent(k, waehlerPunkte, anzahlAussagen);
+                        double prozent = berechneKandidatProzent(k, waehlerPunkte);
                         String name = (k.getVorname() + " " + k.getNachname()).trim();
 
                         List<WahllisteKurzAntwort> wlisten = kandidatZuListen
@@ -144,21 +145,22 @@ public class MatchingService {
         Map<UUID, Integer> map = new HashMap<>();
         for (WaehlerAussageBewertung r : rows) {
             if (r.getAussage() == null || r.getAussage().getId() == null) continue;
-            map.put(r.getAussage().getId(), clamp(r.getPunkte(), 0, MAX_PUNKTE_PRO_AUSSAGE));
+            map.put(r.getAussage().getId(), clamp(r.getPunkte()));
+
         }
         return map;
     }
 
-    private double berechneKandidatProzent(Kandidat kandidat, Map<UUID, Integer> waehlerPunkte, int anzahlAussagen) {
+    private double berechneKandidatProzent(Kandidat kandidat, Map<UUID, Integer> waehlerPunkte ) {
 
-        // 1) Kandidat-Punkte laden (WICHTIG: das fehlt bei dir!)
+        // 1) Kandidat-Punkte laden
         Map<UUID, Integer> kandidatPunkte = kandidatAussageBewertungRepository
                 .findAllByKandidat_Id(kandidat.getId())
                 .stream()
                 .filter(x -> x.getAussage() != null && x.getAussage().getId() != null)
                 .collect(Collectors.toMap(
                         x -> x.getAussage().getId(),
-                        x -> clamp(x.getPunkte(), 0, MAX_PUNKTE_PRO_AUSSAGE),
+                        x -> clamp(x.getPunkte()),
                         (a, b) -> b
                 ));
 
@@ -177,10 +179,7 @@ public class MatchingService {
 
             int k = kObj;
 
-            // beide 0 => ignorieren (damit 0/0 nicht 100% ergibt)
-           /* if (w == 0 && k == 0) {
-                continue;
-            }*/
+
 
             scoreSum += (MAX_PUNKTE_PRO_AUSSAGE - Math.abs(w - k));
             counted++;
@@ -190,46 +189,39 @@ public class MatchingService {
         return (maxScore == 0) ? 0.0 : (scoreSum * 100.0) / maxScore;
     }
 
-    private static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
+    private static int clamp(int value) {
+        return Math.max(0, Math.min(MAX_PUNKTE_PRO_AUSSAGE, value));
     }
+
     private static double round1(double v) {
         return Math.round(v * 10.0) / 10.0;
     }
 
-    // --- Repo-Helfer: hier nur 1 Stelle anpassen, falls eure Feldnamen anders sind ---
+
 
     private List<Wahlliste> wahllistenFuerGremium(Gremium gremium) {
-        // Variante 1 (wenn Gremium-ID Feld = gremiumId und Getter = getGremiumId):
+
         return wahllisteRepository.findAllByGremium_GremiumId(getGremiumId(gremium));
 
-        // Variante 2 (falls Gremium standard getId()):
-        // return wahllisteRepository.findAllByGremium_Id(gremium.getId());
+
     }
 
     private List<WahllisteKandidat> joinsFuerWahlliste(Wahlliste liste) {
-        // Variante A: Join-Entity hat UUID-Feld "wahllisteId"
+
         return wahllisteKandidatRepository.findAllByWahllisteId(liste.getId());
 
-        // Variante B: Join-Entity hat Relation "wahlliste"
-        // return wahllisteKandidatRepository.findAllByWahlliste_Id(liste.getId());
+
     }
 
     private UUID kandidatIdAusJoin(WahllisteKandidat join) {
-        // Variante A: Join-Entity hat UUID-Feld "kandidatId"
         return join.getKandidatId();
-
-        // Variante B: Join-Entity hat Relation "kandidat"
-        // return join.getKandidat().getId();
     }
+
 
     private UUID getGremiumId(Gremium g) {
-        // wenn euer Feld wirklich gremiumId heißt:
         return g.getGremiumId();
-
-        // falls es getId() ist:
-        // return g.getId();
     }
+
 
     private String getGremiumName(Gremium g) {
         return g.getName();
