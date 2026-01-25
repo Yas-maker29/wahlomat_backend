@@ -52,7 +52,12 @@ public class KandidatenService {
     public List<KandidatListenDto> holeAlleKandidatenAlphabetisch() {
         return kandidatenRepository.findAllByOrderByNachnameAscVornameAsc()
                 .stream()
-                .map(k -> new KandidatListenDto(k.getId(), k.getVorname(),k.getMatrikelnummer(), k.getNachname()))
+                .map(k -> new KandidatListenDto(
+                        k.getId(),
+                        k.getVorname(),
+                        k.getNachname(),
+                        k.getMatrikelnummer()
+                ))
                 .collect(Collectors.toList());
     }
 
