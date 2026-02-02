@@ -47,7 +47,20 @@ public class WahllisteService {
                 .filter(k -> k != null)
                 .collect(Collectors.toList());
     }
-    
+
+    public WahllisteAntwort holeWahllisteDetails(UUID wahllisteId) {
+        Wahlliste w = wahllisteRepository.findById(wahllisteId)
+                .orElseThrow(() -> new IllegalArgumentException("Wahlliste nicht gefunden"));
+
+        return new WahllisteAntwort(
+                w.getId(),
+                w.getListenname(),
+                w.getGremium().getGremiumId(),
+                w.getGremium().getName()
+        );
+    }
+
+
     public void entferneKandidatVonListe(UUID wahllisteId, UUID kandidatId) {
         WahllisteKandidat verknuepfung = wahllisteKandidatRepository.findByWahllisteIdAndKandidatId(wahllisteId, kandidatId)
                 .orElseThrow(() -> new IllegalArgumentException("Kandidat ist nicht auf dieser Liste."));
