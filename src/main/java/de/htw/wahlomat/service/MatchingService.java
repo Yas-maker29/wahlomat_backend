@@ -22,6 +22,7 @@ public class MatchingService {
     private final WahllisteKandidatRepository wahllisteKandidatRepository;
     private final KandidatenRepository kandidatenRepository;
     private final KandidatAussageBewertungRepository kandidatAussageBewertungRepository;
+    private final KandidatProfilbildService profilbildService;
 
     public MatchingService(
             WaehlerRepository waehlerRepository,
@@ -30,8 +31,8 @@ public class MatchingService {
             WahllisteRepository wahllisteRepository,
             WahllisteKandidatRepository wahllisteKandidatRepository,
             KandidatenRepository kandidatenRepository,
-            KandidatAussageBewertungRepository kandidatAussageBewertungRepository
-    ) {
+            KandidatAussageBewertungRepository kandidatAussageBewertungRepository,
+            KandidatProfilbildService profilbildService) {
         this.waehlerRepository = waehlerRepository;
         this.waehlerAussageBewertungRepository = waehlerAussageBewertungRepository;
         this.gremiumRepository = gremiumRepository;
@@ -39,6 +40,7 @@ public class MatchingService {
         this.wahllisteKandidatRepository = wahllisteKandidatRepository;
         this.kandidatenRepository = kandidatenRepository;
         this.kandidatAussageBewertungRepository = kandidatAussageBewertungRepository;
+        this.profilbildService = profilbildService;
     }
 
     @Transactional(readOnly = true)
@@ -52,11 +54,9 @@ public class MatchingService {
 
         Map<UUID, Integer> waehlerPunkte = ladeWaehlerPunkte(waehlerId);
 
-
         if (waehlerPunkte.isEmpty()) {
             return new MatchingAntwort(waehlerId, fbId, fbName, List.of());
         }
-
 
         List<Gremium> gremien = gremiumRepository.findAll();
         List<MatchingGremiumAntwort> ergebnisse = new ArrayList<>();
@@ -71,11 +71,11 @@ public class MatchingService {
             UUID gremiumFbId = fbGebunden ? fbId : null;
             String gremiumFbName = fbGebunden ? fbName : null;
 
-
             // 3) Filtern nur wenn fb-gebunden
             if (fbGebunden) {
                 if (fbId == null) {
-                    ergebnisse.add(new MatchingGremiumAntwort(getGremiumId(gremium), getGremiumName(gremium),null, null,   List.of()));
+                    ergebnisse.add(new MatchingGremiumAntwort(getGremiumId(gremium), getGremiumName(gremium), null,
+                            null, List.of()));
                     continue;
                 }
                 listen = listen.stream()
@@ -96,7 +96,8 @@ public class MatchingService {
 
                 for (WahllisteKandidat join : joins) {
                     UUID kandidatId = kandidatIdAusJoin(join);
-                    if (kandidatId == null) continue;
+                    if (kandidatId == null)
+                        continue;
 
                     kandidatIds.add(kandidatId);
                     kandidatZuListen.computeIfAbsent(kandidatId, k -> new HashSet<>()).add(liste);
@@ -120,19 +121,22 @@ public class MatchingService {
                                 .getOrDefault(k.getId(), Set.of())
                                 .stream()
                                 .map(w -> new WahllisteKurzAntwort(w.getId(), w.getListenname()))
-                                .sorted(Comparator.comparing(WahllisteKurzAntwort::getListenname, String.CASE_INSENSITIVE_ORDER))
+                                .sorted(Comparator.comparing(WahllisteKurzAntwort::getListenname,
+                                        String.CASE_INSENSITIVE_ORDER))
                                 .toList();
 
-                        return new MatchingKandidatAntwort(k.getId(), name, round1(prozent), wlisten);
+                        String url = profilbildService.generierePresignedUrl(k.getId()).orElse(null);
+
+                        return new MatchingKandidatAntwort(k.getId(), name, round1(prozent), wlisten, url);
                     })
-                    .filter(x -> x.getProzent() > 0)        // <--  0% raus
+                    .filter(x -> x.getProzent() > 0) // <-- 0% raus
                     .sorted(Comparator.comparingDouble(MatchingKandidatAntwort::getProzent).reversed())
                     .limit(TOP_N)
                     .toList();
             if (top.isEmpty()) {
                 continue; // Gremium nicht anzeigen, wenn keine Kandidaten übrig sind
             }
-            ergebnisse.add(new MatchingGremiumAntwort(getGremiumId(gremium), getGremiumName(gremium),gremiumFbId,
+            ergebnisse.add(new MatchingGremiumAntwort(getGremiumId(gremium), getGremiumName(gremium), gremiumFbId,
                     gremiumFbName, top));
         }
 
@@ -144,14 +148,15 @@ public class MatchingService {
 
         Map<UUID, Integer> map = new HashMap<>();
         for (WaehlerAussageBewertung r : rows) {
-            if (r.getAussage() == null || r.getAussage().getId() == null) continue;
+            if (r.getAussage() == null || r.getAussage().getId() == null)
+                continue;
             map.put(r.getAussage().getId(), clamp(r.getPunkte()));
 
         }
         return map;
     }
 
-    private double berechneKandidatProzent(Kandidat kandidat, Map<UUID, Integer> waehlerPunkte ) {
+    private double berechneKandidatProzent(Kandidat kandidat, Map<UUID, Integer> waehlerPunkte) {
 
         // 1) Kandidat-Punkte laden
         Map<UUID, Integer> kandidatPunkte = kandidatAussageBewertungRepository
@@ -161,8 +166,7 @@ public class MatchingService {
                 .collect(Collectors.toMap(
                         x -> x.getAussage().getId(),
                         x -> clamp(x.getPunkte()),
-                        (a, b) -> b
-                ));
+                        (a, b) -> b));
 
         int scoreSum = 0;
         int counted = 0;
@@ -178,8 +182,6 @@ public class MatchingService {
             }
 
             int k = kObj;
-
-
 
             scoreSum += (MAX_PUNKTE_PRO_AUSSAGE - Math.abs(w - k));
             counted++;
@@ -197,12 +199,9 @@ public class MatchingService {
         return Math.round(v * 10.0) / 10.0;
     }
 
-
-
     private List<Wahlliste> wahllistenFuerGremium(Gremium gremium) {
 
         return wahllisteRepository.findAllByGremium_GremiumId(getGremiumId(gremium));
-
 
     }
 
@@ -210,21 +209,17 @@ public class MatchingService {
 
         return wahllisteKandidatRepository.findAllByWahllisteId(liste.getId());
 
-
     }
 
     private UUID kandidatIdAusJoin(WahllisteKandidat join) {
         return join.getKandidatId();
     }
 
-
     private UUID getGremiumId(Gremium g) {
         return g.getGremiumId();
     }
-
 
     private String getGremiumName(Gremium g) {
         return g.getName();
     }
 }
-
