@@ -111,7 +111,6 @@ public class KandidatProfilbildService {
             return Optional.of(presignedRequest.url().toString());
 
         } catch (S3Exception e) {
-            // Log error?
             return Optional.empty();
         }
     }
