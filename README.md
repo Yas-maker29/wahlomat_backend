@@ -1,123 +1,94 @@
-# WAHL-O-MAT - BACKEND
+# 🗳️ Wahl-O-Mat – Backend
 
+REST-API für eine Wahl-O-Mat-Web-App. Das Backend speichert Thesen, Parteien und deren Positionen und berechnet, wie gut die Antworten einer Nutzerin oder eines Nutzers zu den einzelnen Parteien passen.
 
+> **Gruppenprojekt** im Studiengang [Studiengang] an der HTW Berlin, [Kurs, z. B. „Webtechnologien“], [Semester, z. B. WiSe 2025/26]
+> Das Frontend findest du hier: [wahlomat_frontend](https://github.com/Yas-maker29/wahlomat_frontend)
 
-## Überblick
-Dieses Repository enthält das Backend des Wahl-O-Mat-Projekts.
-Das Backend stellt REST-Schnittstellen zur Verwaltung von Wählern,
-Kandidaten, Wahllisten, Aussagen sowie zum Matching zwischen Wählern und Kandidaten bereit.
+## ✨ Funktionen
 
-Die Anwendung basiert auf **Spring Boot** und dient als zentrale Geschäftslogik- und Datenzugriffsschicht 
-für das Frontend.
+- Verwaltung von **Thesen**, **Parteien** und **Parteipositionen**
+- **Berechnung der Übereinstimmung** zwischen Nutzerantworten und Parteien
+- Unterstützung von übersprungenen und doppelt gewichteten Thesen
+- [weitere Funktion, z. B. Validierung der Eingaben, Tests]
 
----
+## 🛠️ Technologien
 
-## Projektkontext
-Dieses Backend ist Teil eines universitären Softwareprojekts mit folgendem Rahmen:
+| Bereich | Technologie |
+|---|---|
+| Sprache | [z. B. Java 17] |
+| Framework | [z. B. Spring Boot 3] |
+| Datenbank | [z. B. PostgreSQL / H2] |
+| Datenzugriff | [z. B. Spring Data JPA] |
+| Build-Tool | [z. B. Gradle / Maven] |
+| Tests | [z. B. JUnit 5, Mockito] |
+| Deployment | [z. B. Render, Docker – oder weglassen] |
 
-- **Modul:** Softwareentwicklungsprojekt
-- **Hochschule:** HTW Berlin
-- **Semester:** 3
-- **Projektform:** Gruppenprojekt (8 Personen)
+## 🔌 API-Endpunkte
 
-Ziel des Projekts ist die konzeptionelle und praktische Umsetzung einer
-mehrschichtigen Softwarearchitektur unter Anwendung moderner
-Softwareentwicklungs- und Versionsverwaltungspraktiken.
+| Methode | Pfad | Beschreibung |
+|---|---|---|
+| `GET` | `/[api/]theses` | alle Thesen abrufen |
+| `GET` | `/[api/]parties` | alle Parteien abrufen |
+| `POST` | `/[api/]result` | Antworten senden und Ergebnis erhalten |
+| [`…`] | [`…`] | [weitere Endpunkte] |
 
----
+**Beispiel-Anfrage** an `POST /[api/]result`:
 
-## Tech Stack
-- **Java 21** - Programmiersprache 
-- **Spring Boot 3.5.6** - Framework für das Backend
-- **Spring Web (REST)** - Umsetzung der REST API
-- **Spring Security Crypto** (BCrypt) - Passwortverschlüsselung
-- **Hibernate / JPA - ORM** für Datenbankzugriffe
-- **AWS S3 SDK (S3 API)** - Zugriff auf den Objektspeicher
-- **Swagger / OpenApi** - Dokumentation der REST-API
-
----
-
-## Speicherung 
-
-- **PostgreSQL** - Relationale Datenbank für Fachdaten und Metadaten (z.B. Bild-URLs)  
-(Zugriff aus dem Backend über JPA / Hybernate)
-- **Cloudflare R2 (S3-kompaltibel)** - Objektspeicher für Bilddateien  
-(Zugriff aus dem Backend über **S3 API (SDK)**)
-
----
-
-## Build & Projektinfrastruktur
-
-- **Maven Wrapper** - Einheitliche Build-umgebung ohne Lokale Maven-Installation 
-- Maven-Version: **3.9.11**
-- Maven-Version: **3.3.2**
-
----
-
-## Voraussetzungen
-
-Bevor du mit der Installation und Ausführung des Backends beginnst, stelle sicher,
-dass die folgenden Komponenten auf deinem System installiert sind:
-
-**Java 21**  
-Wird für die Ausführung des Spring-Boot-Backends benötigt.
-
-**Maven oder Maven Wrapper**  
-Dient zum Build und Starten der Anwendung. Eine lokale Maven-Installation
-ist nicht zwingend erforderlich, da der Maven Wrapper im Projekt enthalten ist.
-
-**PostgreSQL**  
-Relationale Datenbank zur Speicherung der Anwendungsdaten.
-Die Datenbank muss lokal installiert und erreichbar sein.
-
-**IDE**   
-Eine Entwicklungsumgebung wie IntelliJ IDEA wird empfohlen,
-um das Projekt komfortabel bearbeiten und starten zu können.
-
-Starte das Backend aus der IDE. Dann ist der Server unter der Adresse `http://localhost:8080` erreichbar.
-
----
-
-## Projektstruktur
-
-Die Backend-Architektur folgt einer klaren Schichtenstruktur, bei der
-jede Komponente eine eindeutig definierte Aufgabe besitzt.
-
-```text
-src/main/java/de/htw/wahlomat
-├── config        # Zentrale Konfigurationsklassen (z. B. Security, CORS)
-├── controller    # REST-Endpunkte und API-Schicht
-├── dto           # Data Transfer Objects für API-Kommunikation
-├── model         # Domänenmodelle / Entitäten
-├── repository    # Datenzugriffsschicht (JPA / Persistence)
-├── service       # Geschäftslogik und Anwendungslogik
-├── tools         # Hilfsklassen (z. B. UUID-Generierung, Passwort-Hashing)
-├── resources     # Konfigurationsdateien (Spring-konfigurationen, application.properties)
+```json
+{
+  "answers": [
+    { "thesisId": 1, "answer": "AGREE", "doubleWeight": false },
+    { "thesisId": 2, "answer": "DISAGREE", "doubleWeight": true }
+  ]
+}
 ```
 
----
+## 🚀 Lokal starten
 
-## Zusammenarbeit & Versionsverwaltung
+**Voraussetzungen:** [Java 17], [PostgreSQL]
 
-Die Entwicklung erfolgt teamorientiert mit Git und einer klaren
-Versionsverwaltungsstrategie:
+```bash
+git clone https://github.com/Yas-maker29/wahlomat_backend.git
+cd wahlomat_backend
+```
 
-- **Branch-Strategie:**  
-  Entwicklung in Feature-Branches, die per Merge Request in den `main`-Branch
-  integriert werden
+Datenbank-Zugangsdaten als **Umgebungsvariablen** setzen (nicht in den Code schreiben):
 
-- **Commits:**  
-  Kurze, prägnante und beschreibende Commit-Messages zur besseren Nachvollziehbarkeit
+```
+DB_URL=jdbc:postgresql://localhost:5432/[wahlomat]
+DB_USER=[benutzer]
+DB_PASSWORD=[passwort]
+```
 
----
+Dann starten:
 
-## Team
+```bash
+./gradlew bootRun      # oder: ./mvnw spring-boot:run
+```
 
-- Beheshta Rahsepar – Product Owner, Developer
-- Dana Klesly – SCRUM-Master, Developer
-- Erdelina Zenuni – Developer
-- Josephine Jorzig – Developer
-- Sára Ahmad – Developer
-- Jubayda Ali – Developer
-- Yasmine Bergaoui – Developer
-- Silan Bulut – Developer
+Die API läuft unter `http://localhost:8080`.
+
+Tests ausführen:
+
+```bash
+./gradlew test         # oder: ./mvnw test
+```
+
+## 👥 Team
+
+| Name | Schwerpunkt |
+|---|---|
+| Beheshta Rahsepar | [Aufgabe] |
+| [Name] | [Aufgabe] |
+| Yasmine (Aya) Bergaoui | [Aufgabe] |
+
+### Mein Anteil
+
+- [z. B. Datenmodell für Thesen, Parteien und Positionen]
+- [z. B. Algorithmus zur Berechnung der Übereinstimmung]
+- [z. B. REST-Endpunkte und Tests]
+
+## 📌 Hinweis
+
+Dies ist eine Kopie des Original-Repositorys aus dem HTW-GitLab, mit Zustimmung des Teams veröffentlicht. Das Projekt ist ein Studienprojekt und steht in keiner Verbindung zum offiziellen Wahl-O-Mat der Bundeszentrale für politische Bildung.
